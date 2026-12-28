@@ -28,31 +28,34 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@GabrielleMi'
-
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
 
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@GabrielleMi'
+
       - name: Configure npm registry
         run: |
           echo "@GabrielleMi:registry=https://npm.pkg.github.com" >> .npmrc
-          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN  }}" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
           echo "always-auth=true" >> .npmrc
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN  }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build modified workspace packages
-        run: pnpm --filter "...[origin/main]" build
+        run: |
+          git fetch origin main --depth=1
+          pnpm --filter "...[origin/main]" build
 
       - name: Create Release Pull Request or Publish
         uses: changesets/action@v1

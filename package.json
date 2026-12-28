@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "release": "pnpm build && changeset publish",
     "build": "pnpm --filter \"@GabrielleMi/*\" run build",
@@ -26,12 +29,12 @@
   "packageManager": "pnpm@10.11.0",
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
-    "@changesets/cli": "^2.31.1",
-    "@types/node": "^26.6.5",
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^4.1.11",
     "browser-sync": "^3.0.4",
-    "concurrently": "^10.0.5",
-    "globals": "^17.13.0",
+    "concurrently": "^10.1.0",
+    "globals": "^17.15.1",
     "typedoc": "^0.28.20",
     "typedoc-plugin-mdn-links": "^5.1.1",
     "typedoc-plugin-merge-modules": "^7.0.0",
