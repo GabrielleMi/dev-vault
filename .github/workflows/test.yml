@@ -34,9 +34,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run Tests
-        run: |
-          git fetch origin main --depth=1
-          pnpm exec vitest run --changed origin/main --coverage
+        run: pnpm exec vitest run --changed origin/main --coverage
 
       - name: Report Coverage
         uses: davelosert/vitest-coverage-report-action@v2
