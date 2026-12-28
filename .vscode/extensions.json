@@ -1,6 +1,4 @@
 {
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "vitest.explorer"
-  ]
+  "recommendations": ["biomejs.biome"],
+  "unwantedRecommendations": ["dbaeumer.vscode-eslint"]
 }

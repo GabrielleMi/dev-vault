@@ -8,14 +8,15 @@ export function clearSourceFileCache(): void {
 }
 
 export function getOrCreateSourceFile(filePath: string): [ts.SourceFile, string] {
-  if (sourceFileCache.has(filePath)) {
-    return sourceFileCache.get(filePath)!;
+  const cached = sourceFileCache.get(filePath);
+  if (cached) {
+    return cached;
   }
 
   const content = fs.readFileSync(filePath, 'utf-8');
   const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
-  sourceFileCache.set(filePath, [ sourceFile, content ]);
-  return [ sourceFile, content ];
+  sourceFileCache.set(filePath, [sourceFile, content]);
+  return [sourceFile, content];
 }
 
 export const EXAMPLE_FROM_TESTS_TAG = '@examplesFromTests';

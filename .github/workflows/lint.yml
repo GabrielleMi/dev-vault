@@ -29,7 +29,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run lint
+      - name: Setup Biome
+        uses: biomejs/setup-biome@v2
+        with:
+          version: 2.6.12
+
+      - name: Run Biome on changed files
         run: |
-          git fetch origin main
-          pnpm --filter "...[origin/main]" run lint
+          git fetch origin main --depth=1
+          CHANGED_FILES=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc')
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "No lintable files changed."
+            exit 0
+          fi
+          echo "$CHANGED_FILES" | xargs biome lint

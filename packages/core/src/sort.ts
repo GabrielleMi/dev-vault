@@ -217,7 +217,7 @@ function sortSingleCriterion<T extends object[]>(
   if (!criterion.isDeep) {
     const sortedArr = [...arr] as T;
     const key = criterion.key;
-    let firstVal: unknown = undefined;
+    let firstVal: unknown ;
 
     for (let i = 0; i < len; i++) {
       const value = (arr[i] as Record<string, unknown>)[key];
@@ -261,7 +261,7 @@ function sortSingleCriterion<T extends object[]>(
   const values = new Array<unknown>(len);
   const indices = new Int32Array(len);
 
-  let firstVal: unknown = undefined;
+  let firstVal: unknown ;
   for (let i = 0; i < len; i++) {
     indices[i] = i;
     const value = criterion.resolve(arr[i]);
@@ -477,7 +477,7 @@ export function sort<T extends object[]>(
   const globalDesc = !!configs?.isDesc;
 
   return {
-    by: function (...keys: SortKey<(T[number])>[]): T {
+    by: (...keys: SortKey<(T[number])>[]): T => {
       const len = arr.length;
       if (len <= 1 || keys.length === 0) {
         return [...arr] as T;

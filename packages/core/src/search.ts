@@ -6,21 +6,21 @@ import { normalizeStr } from './string.js';
  * Configuration for a specific key in a search operation.
  */
 export interface SearchKeyConfig {
-  /** 
+  /**
    * Whether the search on this specific key should be case-sensitive.
    * @default false
    */
   isCaseSensitive?: boolean;
 
-  /** 
-   * The relative importance of this key. 
+  /**
+   * The relative importance of this key.
    * Higher values give this key more influence in the match quality.
    * @default 1
    */
   weight?: number;
 
-  /** 
-   * The object path to search within (e.g., 'user.name'). 
+  /**
+   * The object path to search within (e.g., 'user.name').
    */
   key: string;
 }
@@ -58,21 +58,29 @@ export function getLevenshteinDistance(source: string, target: string): number {
     return 0;
   }
 
-  const sLen = source.length, tLen = target.length;
+  const sLen = source.length,
+    tLen = target.length;
   if (sLen === 0 || tLen === 0) {
     return sLen + tLen;
   }
 
-  let x = 0, y, a, b, c, d, g, h;
+  let x = 0;
+  let y = 0;
+  let a = 0;
+  let b = 0;
+  let c = 0;
+  let d = 0;
+  let g = 0;
+  let h = 0;
   const p = new Uint16Array(sLen);
   const u = new Uint32Array(sLen);
 
-  for (y = 0; y < sLen;) {
+  for (y = 0; y < sLen; ) {
     u[y] = source.charCodeAt(y);
     p[y] = ++y;
   }
 
-  for (; (x + 3) < tLen; x += 4) {
+  for (; x + 3 < tLen; x += 4) {
     const e1 = target.charCodeAt(x);
     const e2 = target.charCodeAt(x + 1);
     const e3 = target.charCodeAt(x + 2);
@@ -85,25 +93,25 @@ export function getLevenshteinDistance(source: string, target: string): number {
     for (y = 0; y < sLen; y++) {
       a = p[y];
       if (a < c || b < c) {
-        c = (a > b ? b + 1 : a + 1);
+        c = a > b ? b + 1 : a + 1;
       } else if (e1 !== u[y]) {
         c++;
       }
 
       if (c < b || d < b) {
-        b = (c > d ? d + 1 : c + 1);
+        b = c > d ? d + 1 : c + 1;
       } else if (e2 !== u[y]) {
         b++;
       }
 
       if (b < d || g < d) {
-        d = (b > g ? g + 1 : b + 1);
+        d = b > g ? g + 1 : b + 1;
       } else if (e3 !== u[y]) {
         d++;
       }
 
       if (d < g || h < g) {
-        g = (d > h ? h + 1 : d + 1);
+        g = d > h ? h + 1 : d + 1;
       } else if (e4 !== u[y]) {
         g++;
       }
@@ -115,16 +123,16 @@ export function getLevenshteinDistance(source: string, target: string): number {
     }
   }
 
-  for (; x < tLen;) {
+  for (; x < tLen; ) {
     const e = target.charCodeAt(x);
     c = x;
     d = ++x;
     for (y = 0; y < sLen; y++) {
       a = p[y];
       if (a < c || d < c) {
-        d = (a > d ? d + 1 : a + 1);
+        d = a > d ? d + 1 : a + 1;
       } else {
-        d = (e === u[y] ? c : c + 1);
+        d = e === u[y] ? c : c + 1;
       }
       p[y] = d;
       c = a;
@@ -155,15 +163,11 @@ const getKeyConfig = (searchKey: SearchKey) => {
 /**
  * @internal
  */
-const fuzzySearchStr = (
-  strToSearch: string,
-  searchTerms: string[],
-  threshold: number
-) => {
+const fuzzySearchStr = (strToSearch: string, searchTerms: string[], threshold: number) => {
   for (const searchTerm of searchTerms) {
     const maxLength = Math.max(strToSearch.length, searchTerm.length);
     const levenshteinDist = getLevenshteinDistance(strToSearch, searchTerm);
-    const similarity = 1 - (levenshteinDist / maxLength);
+    const similarity = 1 - levenshteinDist / maxLength;
 
     if (similarity >= threshold) {
       return true;
@@ -216,9 +220,7 @@ export function search<T extends object[]>(
   const isGlobalCaseSensitive = c.isCaseSensitive;
   const locale = c.locale;
 
-  const matchFn = threshold > 0
-    ? (t: string, s: string[]) => fuzzySearchStr(t, s, threshold)
-    : searchStr;
+  const matchFn = threshold > 0 ? (t: string, s: string[]) => fuzzySearchStr(t, s, threshold) : searchStr;
 
   const precompiledGetters = keysToSearch.map((searchKey) => {
     const config = getKeyConfig(searchKey);
@@ -229,7 +231,7 @@ export function search<T extends object[]>(
   });
 
   return {
-    with: function (...searchInputs: string[]) {
+    with: (...searchInputs: string[]) => {
       if (!arr || arr.length === 0 || !searchInputs || searchInputs.length === 0) {
         return [...(arr || EMPTY_ARRAY)] as T;
       }

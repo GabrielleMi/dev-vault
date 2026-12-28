@@ -1,4 +1,4 @@
-exports.load = function (app) {
+exports.load = (app) => {
   app.renderer.on('beginRender', (event) => {
     if (event.project.groups) {
       event.project.groups.forEach((group) => {

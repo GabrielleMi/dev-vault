@@ -44,7 +44,7 @@ const _cloneDeep = <T>(value: T, hash = new WeakMap()): T => {
   if (value instanceof Map) {
     const clonedMap = new Map();
     hash.set(value, clonedMap);
-    for (const [ key, val ] of value.entries()) {
+    for (const [key, val] of value.entries()) {
       clonedMap.set(_cloneDeep(key, hash), _cloneDeep(val, hash));
     }
     return clonedMap as T;
@@ -66,8 +66,8 @@ const _cloneDeep = <T>(value: T, hash = new WeakMap()): T => {
   try {
     const clonedStructured = structuredClone(value as object);
     if (
-      Object.getPrototypeOf(clonedStructured) === Object.prototype
-      && Object.getPrototypeOf(value as object) !== Object.prototype
+      Object.getPrototypeOf(clonedStructured) === Object.prototype &&
+      Object.getPrototypeOf(value as object) !== Object.prototype
     ) {
       throw new Error('Structured clone stripped prototype, falling back to manual cloning.');
     }
@@ -79,8 +79,7 @@ const _cloneDeep = <T>(value: T, hash = new WeakMap()): T => {
     hash.set(value as object, clone);
 
     Object.keys(value as object).forEach((key) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      clone[key] = _cloneDeep((value as Record<string, any>)[key], hash);
+      clone[key] = _cloneDeep((value as Record<string, unknown>)[key], hash);
     });
 
     return clone as T;

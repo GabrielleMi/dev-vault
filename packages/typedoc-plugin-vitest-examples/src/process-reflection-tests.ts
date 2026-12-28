@@ -1,8 +1,8 @@
 import * as path from 'node:path';
+import { type Application, Comment, CommentTag, type DeclarationReflection } from 'typedoc';
 import * as ts from 'typescript';
-import { Application, Comment, CommentTag, DeclarationReflection } from 'typedoc';
-import { EXAMPLE_ALLOWED_TAG, getOrCreateSourceFile, log } from './utils.js';
 import { extractTestCode } from './extract-test-code.js';
+import { EXAMPLE_ALLOWED_TAG, getOrCreateSourceFile, log } from './utils.js';
 
 const getCodeLanguage = (filePath: string) => {
   const extension = path.extname(filePath).toLowerCase();
@@ -41,7 +41,7 @@ export function processReflectionTests(
 
   app.logger.verbose(log(`Entering addExamplesFromTests for ${functionName}. Scanning single file: ${testFilePath}.`));
 
-  const [ sourceFile, testFileContent ] = getOrCreateSourceFile(testFilePath);
+  const [sourceFile, testFileContent] = getOrCreateSourceFile(testFilePath);
 
   const codeLanguage = getCodeLanguage(testFilePath);
   let hasDescribe = false;
@@ -89,9 +89,7 @@ export function processReflectionTests(
           const rawTitle = bracketMatch ? bracketMatch[2] : exampleText;
           const exampleTitle = rawTitle.trim() || testTitle;
 
-          const isTarget = targetFunctionName
-            ? targetFunctionName === reflection.name
-            : hasDescribe;
+          const isTarget = targetFunctionName ? targetFunctionName === reflection.name : hasDescribe;
 
           if (!isTarget) {
             return;
@@ -109,12 +107,16 @@ export function processReflectionTests(
           if (existingComment && existingComment.content.length > 0) {
             app.logger.verbose(log(`----- Merging examples with the same name "${commentName}"`));
             const last = existingComment.content.at(existingComment.content.length - 1);
-            // eslint-disable-next-line no-useless-escape
-            const newText = `${last!.text.replace(/(\n\`\`\`)(?!.*\1)/, '')}\n\n${transformedCodeString}\n\`\`\``;
+            const newText = `${last?.text.replace(/(\n```)(?!.*\1)/, '')}\n\n${transformedCodeString}\n\`\`\``;
 
-            existingComment.content.at(existingComment.content.length - 1)!.text = newText;
+            const lastContent = existingComment.content.at(-1);
+            if (lastContent) {
+              lastContent.text = newText;
+            }
           } else {
-            const newExampleTag = new CommentTag(commentName, [{ kind: 'code', text: `\`\`\`${codeLanguage}\n${transformedCodeString}\n\`\`\`` }]);
+            const newExampleTag = new CommentTag(commentName, [
+              { kind: 'code', text: `\`\`\`${codeLanguage}\n${transformedCodeString}\n\`\`\`` }
+            ]);
             reflection.comment.blockTags.push(newExampleTag);
             app.logger.verbose(`DEBUG: Tags après push: ${reflection.comment.blockTags.length}`);
           }
@@ -122,7 +124,11 @@ export function processReflectionTests(
           examplesAdded++;
           app.logger.verbose(log(`----- Added example "${testTitle}" to ${reflection.name}.`));
         } else {
-          app.logger.warn(log(`----- Could not extract code for test "${testTitle}" (callback is not a function expression/arrow function).`));
+          app.logger.warn(
+            log(
+              `----- Could not extract code for test "${testTitle}" (callback is not a function expression/arrow function).`
+            )
+          );
         }
       } else {
         app.logger.verbose(log(`---- Skipped test "${testTitle}" (no ${EXAMPLE_ALLOWED_TAG}).`));

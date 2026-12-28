@@ -1,0 +1,68 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "ignoreUnknown": false },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "quoteProperties": "asNeeded",
+      "semicolons": "always",
+      "trailingCommas": "none",
+      "arrowParentheses": "always",
+      "bracketSpacing": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useMaxParams": { "level": "error", "options": { "max": 3 } }
+      },
+      "style": {
+        "noNegationElse": "error",
+        "noUselessElse": "error",
+        "noYodaExpression": "error",
+        "useBlockStatements": "error",
+        "useCollapsedElseIf": "error",
+        "useConst": "error",
+        "useTemplate": "error",
+        "useNamingConvention": "off"
+      },
+      "suspicious": {
+        "noAlert": "error",
+        "noConsole": {
+          "level": "error",
+          "options": { "allow": ["warn", "error", "debug"] }
+        },
+        "noVar": "error"
+      },
+      "nursery": {
+        "usePromiseRejectErrors": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.test.{ts,mts,cts,js,mjs,cjs,jsx,tsx}", "**/test/**", "**/*.config.{ts,mts,js,mjs}"],
+      "linter": {
+        "rules": {
+          "style": { "useNamingConvention": "off" },
+          "suspicious": { "noConsole": "off" }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": { "organizeImports": "on" }
+    }
+  }
+}

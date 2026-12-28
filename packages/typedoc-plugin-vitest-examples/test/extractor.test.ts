@@ -13,7 +13,7 @@ describe('extractTestCode', () => {
       ts.forEachChild(node, visit);
     });
 
-    return { sourceFile, body: body! };
+    return { sourceFile, body };
   };
 
   it('should remove indentation correctly', () => {

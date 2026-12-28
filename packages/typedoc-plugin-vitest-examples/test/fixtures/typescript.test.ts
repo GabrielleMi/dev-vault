@@ -9,8 +9,7 @@ describe('addNumbers', () => {
   it('should add two numbers correctly', () => {
     const result = addNumbers(2, 3);
 
-    // eslint-disable-next-line
-      console.log('calculating...');
+    console.log('calculating...');
 
     expect(result).toBe(5);
   });
@@ -26,8 +25,7 @@ describe('addNumbers', () => {
 it('should add two numbers correctly', () => {
   const result = concatStrings('1', '2');
 
-  // eslint-disable-next-line
-    console.log('concatening...');
+  console.log('concatening...');
 
   expect(result).toBe('12');
 });

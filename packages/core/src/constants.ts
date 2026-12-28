@@ -22,6 +22,8 @@ export const UNDEFINED = 'undefined' as const;
 /** @category Constants */
 export const NULL = 'null' as const;
 
+export const PERCENT_FACTOR = 100;
+
 export const MS_PER_SEC = 1000;
 export const SEC_PER_MIN = 60;
 export const MIN_PER_HOUR = 60;
@@ -82,57 +84,57 @@ export const HTTP_INTERNAL_SERVER_ERROR = 500;
  */
 export const HTTP_CODES = Object.freeze({
   /**
-     * The request succeeded.
-     * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200}
-     */
+   * The request succeeded.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200}
+   */
   OK: HTTP_OK,
   /**
-    * The HTTP 201 Created successful response status code indicates that the HTTP request has led to
-    * the creation of a resource. This status code is commonly sent as the result of a POST request.
-    * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201}
-    */
+   * The HTTP 201 Created successful response status code indicates that the HTTP request has led to
+   * the creation of a resource. This status code is commonly sent as the result of a POST request.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201}
+   */
   CREATED: HTTP_CREATED,
   /**
-    * The HTTP 204 No Content successful response status code indicates that a request has succeeded,
-    * but the client doesn't need to navigate away from its current page.
-    * A 204 response is cacheable by default, and an ETag header is included in such cases.
-    * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/204}
-    */
+   * The HTTP 204 No Content successful response status code indicates that a request has succeeded,
+   * but the client doesn't need to navigate away from its current page.
+   * A 204 response is cacheable by default, and an ETag header is included in such cases.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/204}
+   */
   NO_CONTENT: HTTP_NO_CONTENT,
   /**
-   * The HTTP 304 Not Modified client redirection response status code indicates that there is no need 
+   * The HTTP 304 Not Modified client redirection response status code indicates that there is no need
    * to retransmit the requested resources. It is an implicit redirection to a cached resource.
    * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/304}
    */
   NOT_MODIFIED: HTTP_NOT_MODIFIED,
   /**
-     * The server cannot or will not process the request due to something that is perceived to be a client error
-     * (e.g., malformed request syntax, invalid request message framing, or deceptive request routing).
-     * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400}
-     */
+   * The server cannot or will not process the request due to something that is perceived to be a client error
+   * (e.g., malformed request syntax, invalid request message framing, or deceptive request routing).
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400}
+   */
   BAD_REQUEST: HTTP_BAD_REQUEST,
   /**
-     * Although the HTTP standard specifies "unauthorized", semantically this response means "unauthenticated".
-     * That is, the client must authenticate itself to get the requested response.
-     * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401}
-     */
+   * Although the HTTP standard specifies "unauthorized", semantically this response means "unauthenticated".
+   * That is, the client must authenticate itself to get the requested response.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401}
+   */
   UNAUTHORIZED: HTTP_UNAUTHORIZED,
   /**
-     * The client does not have access rights to the content; that is, it is unauthorized,
-     * so the server is refusing to give the requested resource.
-     * Unlike 401 Unauthorized, the client's identity is known to the server.
-     * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403}
-     */
+   * The client does not have access rights to the content; that is, it is unauthorized,
+   * so the server is refusing to give the requested resource.
+   * Unlike 401 Unauthorized, the client's identity is known to the server.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403}
+   */
   FORBIDDEN: HTTP_FORBIDDEN,
   /**
-     * The server cannot find the requested resource.
-     * In the browser, this means the URL is not recognized.
-     * In an API, this can also mean that the endpoint is valid but the resource itself does not exist.
-     * Servers may also send this response instead of 403 Forbidden to hide the existence of a resource
-     * from an unauthorized client. This response code is probably the most well known due to its frequent
-     * occurrence on the web.
-     * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404}
-     */
+   * The server cannot find the requested resource.
+   * In the browser, this means the URL is not recognized.
+   * In an API, this can also mean that the endpoint is valid but the resource itself does not exist.
+   * Servers may also send this response instead of 403 Forbidden to hide the existence of a resource
+   * from an unauthorized client. This response code is probably the most well known due to its frequent
+   * occurrence on the web.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404}
+   */
   NOT_FOUND: HTTP_NOT_FOUND,
   /**
    * The HTTP 405 Method Not Allowed client error response status code indicates that the server knows the request method,
@@ -147,15 +149,15 @@ export const HTTP_CODES = Object.freeze({
    */
   CONFLICT: HTTP_CONFLICT,
   /**
-   * The server understands the content type of the request entity, and the syntax of the request entity is correct, 
+   * The server understands the content type of the request entity, and the syntax of the request entity is correct,
    * but it was unable to process the contained instructions. (e.g., Zod validation failed).
    * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422}
    */
   UNPROCESSABLE_ENTITY: HTTP_UNPROCESSABLE_ENTITY,
   /**
-     * The server has encountered a situation it does not know how to handle.
-     * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500}
-     */
+   * The server has encountered a situation it does not know how to handle.
+   * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500}
+   */
   INTERNAL_SERVER_ERROR: HTTP_INTERNAL_SERVER_ERROR
 });
 
