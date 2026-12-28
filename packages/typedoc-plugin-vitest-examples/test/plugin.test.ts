@@ -1,4 +1,4 @@
-import { Application, DeclarationReflection, type ProjectReflection } from 'typedoc';
+import { type Application, DeclarationReflection, type ProjectReflection } from 'typedoc';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp } from './test-utils';
 

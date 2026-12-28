@@ -1,4 +1,4 @@
-import { DAY, HOUR, MILLISECOND, MINUTE, SECOND, TIME_UNIT_CONVERSION, WEEK } from './constants.js';
+import { type DAY, type HOUR, type MILLISECOND, type MINUTE, type SECOND, TIME_UNIT_CONVERSION, type WEEK } from './constants.js';
 
 export type ConvertableTimeUnit = typeof MILLISECOND | typeof SECOND | typeof MINUTE | typeof HOUR | typeof DAY | typeof WEEK;
 

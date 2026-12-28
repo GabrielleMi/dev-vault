@@ -6,7 +6,7 @@ function hasMultipleLines(str: string): boolean {
 
 function skipLine(str: string): boolean {
   const noSpaceStr = str.replaceAll(' ', '');
-  const forbidden = [ 'eslint-disable', '@ts-' ];
+  const forbidden = ['eslint-disable', '@ts-'];
   return forbidden.some((marker) => noSpaceStr.includes(marker));
 }
 
@@ -20,20 +20,26 @@ export function extractTestCode(sourceFile: ts.SourceFile, testFileContent: stri
   }
 
   const rawLines = rawCodeBlock.split('\n');
-  const minIndentationAmount = rawLines.reduce<number>((minIdentation, line, i) => {
-    if (i === rawLines.length - 1 && minIdentation === Infinity) {
-      return 0;
-    }
+  const minIndentationAmount = rawLines.reduce<number>(
+    (minIdentation, line, i) => {
+      if (i === rawLines.length - 1 && minIdentation === Infinity) {
+        return 0;
+      }
 
-    if (line.trim().length === 0) {
-      return minIdentation;
-    }
+      if (line.trim().length === 0) {
+        return minIdentation;
+      }
 
-    const match = line.match(/^\s*/);
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    return Math.min(minIdentation, match[0].length);
-  }, rawLines.length === 0 ? 0 : Infinity);
+      const match = line.match(/^\s*/);
+
+      if (!match) {
+        return minIdentation;
+      }
+
+      return Math.min(minIdentation, match[0].length);
+    },
+    rawLines.length === 0 ? 0 : Infinity
+  );
 
   const originalLineIndentations = new Map<string, string>();
   const deIndentedLines: string[] = [];
@@ -55,12 +61,7 @@ export function extractTestCode(sourceFile: ts.SourceFile, testFileContent: stri
 
   const code = deIndentedLines.join('\n').trim();
 
-  const transformerSourceFile = ts.createSourceFile(
-    'tempTransform.ts',
-    code,
-    ts.ScriptTarget.Latest,
-    true
-  );
+  const transformerSourceFile = ts.createSourceFile('tempTransform.ts', code, ts.ScriptTarget.Latest, true);
 
   let transformedCodeString = code;
 
@@ -68,10 +69,12 @@ export function extractTestCode(sourceFile: ts.SourceFile, testFileContent: stri
     if (ts.isExpressionStatement(innerNode) && ts.isCallExpression(innerNode.expression)) {
       const callExpression = innerNode.expression;
 
-      if (ts.isPropertyAccessExpression(callExpression.expression)
-        && ts.isCallExpression(callExpression.expression.expression)
-        && ts.isIdentifier(callExpression.expression.expression.expression)
-        && callExpression.expression.expression.expression.getText(transformerSourceFile) === 'expect') {
+      if (
+        ts.isPropertyAccessExpression(callExpression.expression) &&
+        ts.isCallExpression(callExpression.expression.expression) &&
+        ts.isIdentifier(callExpression.expression.expression.expression) &&
+        callExpression.expression.expression.expression.getText(transformerSourceFile) === 'expect'
+      ) {
         const matcherName = callExpression.expression.name.getText(transformerSourceFile);
         const expectCall = callExpression.expression.expression;
         const variableNameNode = expectCall.arguments[0];
@@ -103,7 +106,9 @@ export function extractTestCode(sourceFile: ts.SourceFile, testFileContent: stri
           const firstLine = lines[0] || '';
           const indentation = firstLine.match(/^\s*/)?.[0] || '';
 
-          const expectedValueTextComment = hasMultipleLines(expectedValueText) ? `\n/* ${expectedValueText} */` : ` // ${expectedValueText}`;
+          const expectedValueTextComment = hasMultipleLines(expectedValueText)
+            ? `\n/* ${expectedValueText} */`
+            : ` // ${expectedValueText}`;
           const replacementLine = `${indentation}${variableText};${expectedValueTextComment}`;
 
           transformedCodeString = transformedCodeString.replace(originalStatementText, replacementLine);

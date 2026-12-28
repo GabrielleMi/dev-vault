@@ -1,9 +1,10 @@
+import { PERCENT_FACTOR } from './constants.js';
 import { isString } from './is.js';
 
 /**
  * Returns 0 when a number or the other is 0 or non-finite before performing a division.
  * This prevents `NaN`, `Infinity`, or `-Infinity` results.
- * 
+ *
  * @param a The dividend
  * @param b The divisor
  * @returns The result of the division, or 0 if unsafe.
@@ -25,16 +26,8 @@ import { isString } from './is.js';
  * safeDivide(Infinity, Infinity); // returns 0
  * ```
  */
-export function safeDivide(
-  a: number,
-  b: number
-) {
-  if (
-    !Number.isFinite(a)
-    || !Number.isFinite(b)
-    || a === 0
-    || b === 0
-  ) {
+export function safeDivide(a: number, b: number) {
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a === 0 || b === 0) {
     return 0;
   }
 

@@ -110,7 +110,7 @@ describe('isEmpty', () => {
   describe('when value is a function', () => {
     it('should return false for a function (truthy)', () => {
       expect(isEmpty(() => {})).toBe(false);
-      expect(isEmpty(function () {})).toBe(false);
+      expect(isEmpty(() => {})).toBe(false);
     });
   });
 
@@ -154,7 +154,7 @@ describe('isObject', () => {
     expect(isObject('')).toBe(false);
     expect(isObject(1)).toBe(false);
     expect(isObject(Symbol('test'))).toBe(false);
-    expect(isObject(function () {})).toBe(false);
+    expect(isObject(() => {})).toBe(false);
   });
 });
 
@@ -214,7 +214,7 @@ describe('isPrimitive', () => {
   // @isTestExample Non Primitives
   it('should return false for a function', () => {
     expect(isPrimitive(() => {})).toBe(false);
-    expect(isPrimitive(function () {})).toBe(false);
+    expect(isPrimitive(() => {})).toBe(false);
   });
 
   // @isTestExample Non Primitives

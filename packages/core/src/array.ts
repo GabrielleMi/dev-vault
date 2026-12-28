@@ -1,5 +1,5 @@
-import { isArray, isEquivalent, isNumber } from './is.js';
-import { type AssertPositive } from './types.js';
+import { isArray, isEquivalent } from './is.js';
+import type { AssertPositive } from './types.js';
 
 /**
  * Makes sure the received value is an array. If it's not, returns an empty array.
@@ -28,10 +28,10 @@ export function safeArray<T>(value: T) {
  * ```typescript
  * // Normalizes a single value
  * type A = AssertArray<string>; // [string]
- * 
+ *
  * // Normalizes falsy values
  * type B = AssertArray<null>; // []
- * 
+ *
  * // Normalizes numeric special cases
  * type C = AssertArray<0>; // [0]
  * type D = AssertArray<number>; // number[] | [number]
@@ -39,9 +39,16 @@ export function safeArray<T>(value: T) {
  *
  * @typeParam T - The type to normalize into an array.
  */
-export type AssertArray<T> = T extends unknown[] ? T : T extends (null | undefined | '' | false) ? [] : (T extends number ? (T extends 0 ? [0] : ([] | [number])) : [T]);
+export type AssertArray<T> = T extends unknown[]
+  ? T
+  : T extends null | undefined | '' | false
+    ? []
+    : T extends number
+      ? T extends 0
+        ? [0]
+        : [] | [number]
+      : [T];
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Enforces the received value as an array.
  * @remarks
@@ -55,24 +62,21 @@ export type AssertArray<T> = T extends unknown[] ? T : T extends (null | undefin
  * toArray([1]);  // [ 1 ]
  * ```
  */
-export function toArray<T>(
-  value: T
-): AssertArray<T> {
+export function toArray<T>(value: T): AssertArray<T> {
   if (isArray(value)) {
-    return value as any;
+    return value as AssertArray<T>;
   }
 
-  if (isNumber(value) && isNaN(value)) {
-    return [] as any;
+  if (Number.isNaN(value)) {
+    return [] as unknown as AssertArray<T>;
   }
 
   if (value === null || value === undefined || value === '' || value === false) {
-    return [] as any;
+    return [] as unknown as AssertArray<T>;
   }
 
-  return [value] as any;
+  return [value] as AssertArray<T>;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Checks if a value is included in an array using deep equivalence.
@@ -81,10 +85,7 @@ export function toArray<T>(
  * @param arr The array to search in
  * @returns `true` if the value is found, `false` otherwise.
  */
-export function isIncluded(
-  value: unknown,
-  arr: unknown[]
-) {
+export function isIncluded(value: unknown, arr: unknown[]) {
   return arr.some((arrValue) => isEquivalent(arrValue, value));
 }
 
@@ -100,10 +101,7 @@ export function isIncluded(
  *
  * @examplesFromTests ../test/array.test.js
  */
-export function splitInChunks<T extends unknown[], N extends number>(
-  value: T,
-  chunkSize: AssertPositive<N>
-): Array<T> {
+export function splitInChunks<T extends unknown[], N extends number>(value: T, chunkSize: AssertPositive<N>): Array<T> {
   if (!value || chunkSize <= 0) {
     return value ? [value] : [];
   }

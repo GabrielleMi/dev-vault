@@ -1,4 +1,20 @@
-import { DELETE, GET, isArray, isBool, isDefined, isNil, isNumber, isObject, isString, merge, NOOP, PATCH, POST, PUT, safeJoin } from '@GabrielleMi/core';
+import {
+  DELETE,
+  GET,
+  isArray,
+  isBool,
+  isDefined,
+  isNil,
+  isNumber,
+  isObject,
+  isString,
+  merge,
+  NOOP,
+  PATCH,
+  POST,
+  PUT,
+  safeJoin
+} from '@GabrielleMi/core';
 
 export type QueryValue = string | number | boolean | null | undefined | QueryValue[] | QueryObject;
 export interface QueryObject {
@@ -103,18 +119,18 @@ export interface BodySerializerOptions extends SharedSerializerOptions {
   omitNull?: boolean;
 }
 
-export type BodyInput
-  = | string
-    | URLSearchParams
-    | FormData
-    | Blob
-    | ArrayBuffer
-    | File
-    | ReadableStream<Uint8Array>
-    | null
-    | undefined
-    | BodyValue
-    | BodyValue[];
+export type BodyInput =
+  | string
+  | URLSearchParams
+  | FormData
+  | Blob
+  | ArrayBuffer
+  | File
+  | ReadableStream<Uint8Array>
+  | null
+  | undefined
+  | BodyValue
+  | BodyValue[];
 
 /**
  * @inline
@@ -172,7 +188,9 @@ const getHeader = (headers: RequestInit['headers'], name: string) => {
  * @see {@link Response.blob}
  * @see {@link Ftcher}
  */
-export async function ftch<TData = unknown>(...args: Parameters<typeof fetch>): Promise<{ data: TData | null } & Response> {
+export async function ftch<TData = unknown>(
+  ...args: Parameters<typeof fetch>
+): Promise<{ data: TData | null } & Response> {
   try {
     const response = await fetch(...args);
     const responseWithData = response as Response & { data: TData | null };
@@ -184,12 +202,9 @@ export async function ftch<TData = unknown>(...args: Parameters<typeof fetch>): 
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
-      throw new Error(
-        errorData?.message || `HTTP Error : ${response.status} ${response.statusText}`,
-        {
-          cause: response
-        }
-      );
+      throw new Error(errorData?.message || `HTTP Error : ${response.status} ${response.statusText}`, {
+        cause: response
+      });
     }
 
     const contentType = getHeader(response.headers, 'content-type') || '';
@@ -288,10 +303,7 @@ const resolveBodyFormat = (contentType: string | undefined, options: BodySeriali
 /**
  * @internal
  */
-const normalizeScalarValue = (
-  value: SerializableLeaf,
-  options: SerializerOptions
-): NormalizedScalar => {
+const normalizeScalarValue = (value: SerializableLeaf, options: SerializerOptions): NormalizedScalar => {
   if (typeof value === 'undefined') {
     return options.omitUndefined ? undefined : value;
   }
@@ -334,7 +346,6 @@ const serializeScalar = (value: SerializableLeaf, options: SerializerOptions): u
     switch (options.booleanFormat) {
       case 'literal':
         return normalized ? 'true' : 'false';
-      case 'numeric':
       default:
         return normalized ? '1' : '0';
     }
@@ -353,10 +364,7 @@ const isScalar = (value: unknown): value is SerializableLeaf => {
 /**
  * @internal
  */
-const scalarSerialize = (
-  value: unknown,
-  options: SerializerOptions
-): undefined | string => {
+const scalarSerialize = (value: unknown, options: SerializerOptions): undefined | string => {
   if (isScalar(value)) {
     return serializeScalar(value, options);
   }
@@ -367,11 +375,8 @@ const scalarSerialize = (
 /**
  * @internal
  */
-const appendFormLikeEntries = (
-  target: FormData | URLSearchParams,
-  entries: FormLikeShape
-) => {
-  Object.entries(entries).forEach(([ key, value ]) => {
+const appendFormLikeEntries = (target: FormData | URLSearchParams, entries: FormLikeShape) => {
+  Object.entries(entries).forEach(([key, value]) => {
     const values = Array.isArray(value) ? value : [value];
 
     values.forEach((entry) => {
@@ -392,10 +397,7 @@ const appendFormLikeEntries = (
 /**
  * @internal
  */
-const normalizeJsonValue = (
-  value: unknown,
-  options: ResolvedSerializerOptions
-): unknown => {
+const normalizeJsonValue = (value: unknown, options: ResolvedSerializerOptions): unknown => {
   if (isScalar(value)) {
     const normalized = normalizeScalarValue(value, options);
 
@@ -415,9 +417,7 @@ const normalizeJsonValue = (
   }
 
   if (isArray(value)) {
-    const normalized = value
-      .map((item) => normalizeJsonValue(item, options))
-      .filter(isDefined);
+    const normalized = value.map((item) => normalizeJsonValue(item, options)).filter(isDefined);
 
     if (options.omitEmptyArray && normalized.length === 0) {
       return undefined;
@@ -463,14 +463,14 @@ const appendFormLikeValue = (format: FormLikeShape, key: string, value: FormLike
     return;
   }
 
-  format[key] = [ currentValue, value ];
+  format[key] = [currentValue, value];
 };
 
 /**
  * @internal
  */
 const mergeFormLikeShapes = (target: FormLikeShape, source: FormLikeShape) => {
-  Object.entries(source).forEach(([ key, value ]) => {
+  Object.entries(source).forEach(([key, value]) => {
     const values = Array.isArray(value) ? value : [value];
 
     values.forEach((entry) => {
@@ -484,7 +484,10 @@ const mergeFormLikeShapes = (target: FormLikeShape, source: FormLikeShape) => {
 /**
  * @internal
  */
-const formatKey = (key: number | string, format: SerializerOptions['arrayFormat'] | SerializerOptions['objectFormat']) => {
+const formatKey = (
+  key: number | string,
+  format: SerializerOptions['arrayFormat'] | SerializerOptions['objectFormat']
+) => {
   switch (format) {
     case 'comma':
       return `,${key}`;
@@ -494,8 +497,6 @@ const formatKey = (key: number | string, format: SerializerOptions['arrayFormat'
       return '[]';
     case 'indices':
       return `[${key}]`;
-    case 'repeat':
-    case 'json':
     default:
       return '';
   }
@@ -504,11 +505,7 @@ const formatKey = (key: number | string, format: SerializerOptions['arrayFormat'
 /**
  * @internal
  */
-const formatFormLike = (
-  key: string,
-  value: unknown,
-  options: ResolvedSerializerOptions
-) => {
+const formatFormLike = (key: string, value: unknown, options: ResolvedSerializerOptions) => {
   const format: FormLikeShape = {};
   const val = scalarSerialize(value, options);
 
@@ -542,7 +539,11 @@ const formatFormLike = (
         mergeObjectEntries((subKey) => subKey);
       }
     } else {
-      mergeObjectEntries((subKey) => (key ? `${key}${formatKey(subKey, options.objectFormat === 'bracket' ? 'indices' : options.objectFormat)}` : subKey));
+      mergeObjectEntries((subKey) =>
+        key
+          ? `${key}${formatKey(subKey, options.objectFormat === 'bracket' ? 'indices' : options.objectFormat)}`
+          : subKey
+      );
     }
 
     return format;
@@ -552,14 +553,7 @@ const formatFormLike = (
     value.forEach((v, index) => {
       const k = formatKey(index, options.arrayFormat);
 
-      mergeFormLikeShapes(
-        format,
-        formatFormLike(
-          key ? `${key}${k}` : k,
-          v,
-          options
-        )
-      );
+      mergeFormLikeShapes(format, formatFormLike(key ? `${key}${k}` : k, v, options));
     });
   }
 
@@ -583,10 +577,7 @@ const formatFormLike = (
  * });
  * ```
  */
-export const serializeQuery = (
-  query: QueryObject,
-  options?: SerializerOptions
-): string => {
+export const serializeQuery = (query: QueryObject, options?: SerializerOptions): string => {
   return appendFormLikeEntries(
     new URLSearchParams(),
     formatFormLike('', query, resolveSerializerOptions(options))
@@ -594,10 +585,7 @@ export const serializeQuery = (
 };
 
 /** @overload */
-export function buildRequestBody(
-  body: BodyInput,
-  options?: BodySerializerOptions
-): BodyInit | undefined;
+export function buildRequestBody(body: BodyInput, options?: BodySerializerOptions): BodyInit | undefined;
 
 /** @overload */
 export function buildRequestBody(
@@ -623,10 +611,7 @@ export function buildRequestBody(
  * @param options - Serialization settings that dictate the output format.
  * @returns A value compatible with the native `fetch` body option, or `undefined`.
  */
-export function buildRequestBody(
-  body: BodyInput,
-  options: BodySerializerOptions = {}
-): BodyInit | undefined {
+export function buildRequestBody(body: BodyInput, options: BodySerializerOptions = {}): BodyInit | undefined {
   if (isNil(body)) {
     return undefined;
   }
@@ -658,7 +643,6 @@ export function buildRequestBody(
       return appendFormLikeEntries(new URLSearchParams(), formatFormLike('', cleaned as BodyObject, serializerOptions));
     case 'form':
       return appendFormLikeEntries(new FormData(), formatFormLike('', cleaned as BodyObject, serializerOptions));
-    case 'text':
     default:
       return String(cleaned);
   }
@@ -679,11 +663,8 @@ export function buildRequestBody(
  * // "https://api.example.com/v1/plants"
  * ```
  */
-export function constructURL(
-  baseURL?: string,
-  pathname?: string
-): string {
-  return safeJoin([ baseURL, pathname ], '/').replace(/([^:]\/)\/+/g, '$1');
+export function constructURL(baseURL?: string, pathname?: string): string {
+  return safeJoin([baseURL, pathname], '/').replace(/([^:]\/)\/+/g, '$1');
 }
 
 /**
@@ -718,9 +699,15 @@ function createCombinedAbortSignal(signals: Array<AbortSignal | null | undefined
     }
   };
 
-  active.forEach((s) => s.addEventListener('abort', onAbort));
+  active.forEach((s) => {
+    s.addEventListener('abort', onAbort);
+  });
+
   return {
-    cleanup: () => active.forEach((s) => s.removeEventListener('abort', onAbort)),
+    cleanup: () =>
+      active.forEach((s) => {
+        s.removeEventListener('abort', onAbort);
+      }),
     signal: controller.signal
   };
 }
@@ -836,13 +823,10 @@ export class Ftcher {
 
     if (requestInit.body) {
       const contentType = getHeader(mergedHeaders, 'content-type');
-      requestInit.body = buildRequestBody(
-        requestInit.body as BodyValue | BodyValue[],
-        {
-          ...this.options.bodySerializerOptions,
-          format: resolveBodyFormat(contentType, this.options.bodySerializerOptions)
-        }
-      );
+      requestInit.body = buildRequestBody(requestInit.body as BodyValue | BodyValue[], {
+        ...this.options.bodySerializerOptions,
+        format: resolveBodyFormat(contentType, this.options.bodySerializerOptions)
+      });
     }
 
     const finalRequestInit = {
@@ -875,9 +859,7 @@ export class Ftcher {
     try {
       const response = await ftch<TData>(
         url.toString(),
-        this.options?.hooks?.beforeRequest
-          ? await this.options.hooks.beforeRequest(finalRequestInit)
-          : finalRequestInit
+        this.options?.hooks?.beforeRequest ? await this.options.hooks.beforeRequest(finalRequestInit) : finalRequestInit
       );
 
       this.options.hooks?.onSuccess?.(response);

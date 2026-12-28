@@ -141,7 +141,7 @@ function handleRevive(reviver?: ParseParams[1]) {
     return reviver ? reviver(key, val) : val;
   };
 
-  return function (key: string, val: unknown) {
+  return (key: string, val: unknown) => {
     if (isString(val) && val.startsWith('BigInt(')) {
       const number = val.replace(/^BigInt\(|\)$/g, '');
       return revive(key, BigInt(number));

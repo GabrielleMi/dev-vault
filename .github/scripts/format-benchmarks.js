@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 /**
  * Build a stable benchmark name by joining suite ancestry with the benchmark title.
@@ -20,11 +20,7 @@ const decodeHtmlEntities = (value) => {
     return '';
   }
 
-  return value
-    .replace(/&gt;/g, '>')
-    .replace(/&lt;/g, '<')
-    .replace(/&amp;/g, '&')
-    .trim();
+  return value.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').trim();
 };
 
 try {
@@ -69,7 +65,7 @@ try {
       }
 
       if (task.type === 'suite') {
-        walkTasks(task.tasks, [ ...parents, task.name ]);
+        walkTasks(task.tasks, [...parents, task.name]);
         return;
       }
 
@@ -103,7 +99,7 @@ try {
 
   if (formatted.length === 0) {
     console.warn('Warning: No benchmarks were formatted. Here is the raw structure keys:', Object.keys(raw));
-    if (raw.files && raw.files[0]) {
+    if (raw.files?.[0]) {
       console.warn('First file keys:', Object.keys(raw.files[0]));
     }
   }

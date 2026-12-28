@@ -164,9 +164,9 @@ export {
 } from './time.js';
 
 /** @category Types */
-export {
-  type Positive,
-  type AssertPositive,
-  type Primitive,
-  type Falsy
+export type {
+  Positive,
+  AssertPositive,
+  Primitive,
+  Falsy
 } from './types.js';

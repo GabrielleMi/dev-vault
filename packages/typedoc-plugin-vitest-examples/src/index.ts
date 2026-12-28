@@ -1,13 +1,23 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { Application, CommentDisplayPart, Context, Converter, DeclarationReflection, ParameterType, Reflection } from 'typedoc';
-import { clearSourceFileCache, EXAMPLE_ALLOWED_TAG, EXAMPLE_FROM_TESTS_TAG, log } from './utils.js';
+import {
+  type Application,
+  type CommentDisplayPart,
+  type Context,
+  Converter,
+  type DeclarationReflection,
+  ParameterType,
+  type Reflection
+} from 'typedoc';
 import { processReflectionTests } from './process-reflection-tests.js';
+import { clearSourceFileCache, EXAMPLE_ALLOWED_TAG, EXAMPLE_FROM_TESTS_TAG, log } from './utils.js';
 
 const removeTestTag = (declarationReflection: DeclarationReflection) => {
-  declarationReflection.comment!.blockTags = declarationReflection.comment!.blockTags.filter(
-    (tag) => tag.tag !== EXAMPLE_FROM_TESTS_TAG
-  );
+  if (declarationReflection.comment) {
+    declarationReflection.comment.blockTags = declarationReflection.comment.blockTags.filter(
+      (tag) => tag.tag !== EXAMPLE_FROM_TESTS_TAG
+    );
+  }
 };
 
 export function load(app: Application) {
@@ -43,23 +53,35 @@ export function load(app: Application) {
     }
 
     const declarationReflection = reflection as DeclarationReflection;
-    const examplesFromTestsTags = declarationReflection.comment?.blockTags.filter((tag) => tag.tag === EXAMPLE_FROM_TESTS_TAG) || [];
+    const examplesFromTestsTags =
+      declarationReflection.comment?.blockTags.filter((tag) => tag.tag === EXAMPLE_FROM_TESTS_TAG) || [];
 
-    app.logger.verbose(log(`Resolving reflection: ${declarationReflection.name} (Kind: ${declarationReflection.kind.toString()})`));
+    app.logger.verbose(
+      log(`Resolving reflection: ${declarationReflection.name} (Kind: ${declarationReflection.kind.toString()})`)
+    );
 
     if (examplesFromTestsTags.length === 0) {
       return;
     }
 
-    const sourceFileDir = declarationReflection.sources?.[0].fullFileName ? path.dirname(declarationReflection.sources[0].fullFileName) : '';
+    const sourceFileDir = declarationReflection.sources?.[0].fullFileName
+      ? path.dirname(declarationReflection.sources[0].fullFileName)
+      : '';
 
     if (!sourceFileDir) {
-      app.logger.warn(log(`This plugin cannot be used with "disableSources": true. Skipping all tags for ${declarationReflection.name}.`));
+      app.logger.warn(
+        log(
+          `This plugin cannot be used with "disableSources": true. Skipping all tags for ${declarationReflection.name}.`
+        )
+      );
       return;
     }
 
     examplesFromTestsTags.forEach((examplesFromTestsTag) => {
-      const relativeTestFilePath = examplesFromTestsTag.content.map((part: CommentDisplayPart) => part.text).join('').trim();
+      const relativeTestFilePath = examplesFromTestsTag.content
+        .map((part: CommentDisplayPart) => part.text)
+        .join('')
+        .trim();
 
       if (!relativeTestFilePath) {
         app.logger.warn(log(`${declarationReflection.name} has no path specified. Skipping.`));
@@ -68,10 +90,18 @@ export function load(app: Application) {
 
       const absoluteTestFilePath = path.resolve(sourceFileDir, relativeTestFilePath);
 
-      app.logger.verbose(log(`Found ${EXAMPLE_FROM_TESTS_TAG} tag on ${declarationReflection.name}. Attempting to pull examples from: ${absoluteTestFilePath}`));
+      app.logger.verbose(
+        log(
+          `Found ${EXAMPLE_FROM_TESTS_TAG} tag on ${declarationReflection.name}. Attempting to pull examples from: ${absoluteTestFilePath}`
+        )
+      );
 
       if (!fs.existsSync(absoluteTestFilePath)) {
-        app.logger.error(log(`Test file not found at: ${absoluteTestFilePath} for ${declarationReflection.name}. Please verify the path in the @examplesFromTests tag.`));
+        app.logger.error(
+          log(
+            `Test file not found at: ${absoluteTestFilePath} for ${declarationReflection.name}. Please verify the path in the @examplesFromTests tag.`
+          )
+        );
         return;
       }
 
@@ -81,7 +111,11 @@ export function load(app: Application) {
         app.logger.verbose(log(`Successfully added ${addedExamplesCount} examples to ${declarationReflection.name}.`));
         removeTestTag(declarationReflection);
       } else {
-        app.logger.warn(log(`No ${EXAMPLE_ALLOWED_TAG} tests found for "${declarationReflection.name}" in "${absoluteTestFilePath}". Ensure test file path and tags are correct.`));
+        app.logger.warn(
+          log(
+            `No ${EXAMPLE_ALLOWED_TAG} tests found for "${declarationReflection.name}" in "${absoluteTestFilePath}". Ensure test file path and tags are correct.`
+          )
+        );
       }
     });
   });

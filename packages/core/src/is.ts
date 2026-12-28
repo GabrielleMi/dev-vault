@@ -29,8 +29,7 @@ export function isArray(value: unknown): value is unknown[] {
   return Array.isArray(value);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
-export function isFn(value: unknown): value is Function {
+export function isFn(value: unknown): value is (...args: never[]) => unknown {
   return typeof value === FUNCTION;
 }
 
@@ -95,7 +94,7 @@ export function isEquivalent(a: unknown, b: unknown) {
     return true;
   }
 
-  if (isNumber(a) && isNaN(a) && isNumber(b) && isNaN(b)) {
+  if (Number.isNaN(a) && Number.isNaN(b)) {
     return true;
   }
 
