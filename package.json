@@ -30,7 +30,7 @@
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^4.1.11",
     "browser-sync": "^3.0.4",
-    "concurrently": "^10.0.5",
+    "concurrently": "^10.1.0",
     "globals": "^17.13.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-mdn-links": "^5.1.1",
