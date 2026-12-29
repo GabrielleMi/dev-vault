@@ -58,7 +58,7 @@ jobs:
           pnpm --filter "...[origin/main]" build
 
       - name: Create Release Pull Request or Publish
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           version: pnpm changeset version
           publish: pnpm changeset publish
