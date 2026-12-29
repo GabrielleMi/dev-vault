@@ -109,7 +109,7 @@ export function isEquivalent(a: unknown, b: unknown) {
     for (let i = 0; i < keysA.length; i++) {
       const key = keysA[i];
 
-      if (!keysB.includes(key) || !isEquivalent(a[key], b[key])) {
+      if (!(keysB.includes(key) && isEquivalent(a[key], b[key]))) {
         return false;
       }
     }

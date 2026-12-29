@@ -120,22 +120,22 @@ export function omit<T extends Record<string, unknown>, K extends keyof T>(obj: 
 const deepMergeObjects = (left: Record<string, unknown>, right: Record<string, unknown>): Record<string, unknown> => {
   const result = { ...left };
 
-  Object.keys(right).forEach((key) => {
+  for (const key of Object.keys(right)) {
     const rightValue = right[key];
     const leftValue = result[key];
 
     if (isObject(leftValue) && isObject(rightValue)) {
       result[key] = deepMergeObjects(leftValue, rightValue);
-      return;
+      continue;
     }
 
     if (isObject(rightValue)) {
       result[key] = deepMergeObjects({}, rightValue);
-      return;
+      continue;
     }
 
     result[key] = rightValue;
-  });
+  }
 
   return result;
 };
@@ -156,7 +156,7 @@ export function merge<T extends object, const U extends object>(
   /** Object to merge from. Will overwrite properties in the target if they exist in the source. */
   source: U
 ): T & U {
-  if (!isObject(target) || !isObject(source)) {
+  if (!(isObject(target) && isObject(source))) {
     throw new Error('Both target and source must be objects.');
   }
 

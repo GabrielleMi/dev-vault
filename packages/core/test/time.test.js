@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { DAY, HOUR, MILLISECOND, MINUTE, SECOND } from '../src';
 import { convertTime } from '../src/time.js';
 

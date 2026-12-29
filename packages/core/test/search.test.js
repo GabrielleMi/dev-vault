@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest';
 import { getLevenshteinDistance, search } from '../src/search';
 
 describe('getLevenshteinDistance', () => {
@@ -77,12 +78,7 @@ describe('search', () => {
   });
 
   it('should handle a mix of objects and primitive values gracefully', () => {
-    const mixedData = [
-      { id: 1, user: { name: 'Alice' } },
-      'Bob',
-      { id: 3, user: { name: 'Charlie' } },
-      'Alice'
-    ];
+    const mixedData = [{ id: 1, user: { name: 'Alice' } }, 'Bob', { id: 3, user: { name: 'Charlie' } }, 'Alice'];
 
     // @ts-expect-error Mixing objects and strings
     const result = search(mixedData, { keys: ['user.name'] }).with('Alice');
@@ -93,7 +89,7 @@ describe('search', () => {
   });
 
   it('should work with primitive array values', () => {
-    const primitives = [ 'apple', 'banana', 'cherry' ];
+    const primitives = ['apple', 'banana', 'cherry'];
     // @ts-expect-error For limited support
     expect(search(primitives).with('apple')).toEqual(['apple']);
   });
@@ -125,7 +121,7 @@ describe('search', () => {
   });
 
   it('should exclude items when targeted property value is null or undefined', () => {
-    const data = [ { name: 'Alice' }, { name: null }, { name: undefined } ];
+    const data = [{ name: 'Alice' }, { name: null }, { name: undefined }];
     const result = search(data, { keys: ['name'] }).with('Alice');
     expect(result).toHaveLength(1);
   });

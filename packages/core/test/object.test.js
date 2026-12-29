@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { getEntry, merge, omit, pick } from '../src/index.js';
 
 describe('getEntry', () => {
@@ -12,20 +13,13 @@ describe('getEntry', () => {
         h: 123n,
         i: Symbol('test')
       },
-      arr: [
-        'apple',
-        { name: 'banana', price: 1.50 },
-        [ 'nested', 'array' ]
-      ],
+      arr: ['apple', { name: 'banana', price: 1.5 }, ['nested', 'array']],
       nestedArr: [
         { id: 10, data: 'itemA' },
         { id: 20, data: 'itemB' }
       ],
       deepArr: {
-        items: [
-          { value: 100 },
-          { value: 200 }
-        ]
+        items: [{ value: 100 }, { value: 200 }]
       }
     },
     x: 'outer'
@@ -57,7 +51,7 @@ describe('getEntry', () => {
 
   // @isTestExample Using array syntax
   it('should retrieve an item from a top-level array using array syntax', () => {
-    const objWithArray = { data: [ 'one', 'two' ] };
+    const objWithArray = { data: ['one', 'two'] };
     expect(getEntry(objWithArray, 'data.0')).toBe('one');
     expect(getEntry(objWithArray, 'data.1')).toBe('two');
   });
@@ -67,7 +61,7 @@ describe('getEntry', () => {
   });
 
   it('should retrieve an object within a nested array', () => {
-    expect(getEntry(testObject, 'b.arr.1')).toEqual({ name: 'banana', price: 1.50 });
+    expect(getEntry(testObject, 'b.arr.1')).toEqual({ name: 'banana', price: 1.5 });
   });
 
   it('should retrieve a property of an object within a nested array', () => {
@@ -160,7 +154,7 @@ describe('pick', () => {
   // @isTestExample Extracting specified keys
   it('extracts the specified keys from an object', () => {
     const user = { id: 1, name: 'Alice', email: 'alice@example.com', active: true };
-    const result = pick(user, [ 'name', 'email' ]);
+    const result = pick(user, ['name', 'email']);
 
     expect(result).toEqual({ name: 'Alice', email: 'alice@example.com' });
   });
@@ -176,7 +170,7 @@ describe('pick', () => {
     const user = { id: 1, name: 'Alice' };
 
     // @ts-expect-error Age does not exist
-    const result = pick(user, [ 'id', 'age' ]);
+    const result = pick(user, ['id', 'age']);
 
     expect(result).toEqual({ id: 1 });
     expect(result).not.toHaveProperty('age');
@@ -187,7 +181,7 @@ describe('pick', () => {
     const obj = Object.create(proto);
     obj.ownKey = 'instance';
 
-    const result = pick(obj, [ 'ownKey', 'inheritedKey' ]);
+    const result = pick(obj, ['ownKey', 'inheritedKey']);
 
     expect(result).toEqual({ ownKey: 'instance' });
   });
@@ -198,7 +192,7 @@ describe('pick', () => {
     // @ts-expect-error Strings do not work
     expect(pick('not an object', ['id'])).toBe('not an object');
 
-    const arrayInput = [ 1, 2, 3 ];
+    const arrayInput = [1, 2, 3];
     // @ts-expect-error Arrays do not work
     expect(pick(arrayInput, ['0'])).toEqual(arrayInput);
   });
@@ -217,7 +211,7 @@ describe('omit', () => {
   // @isTestExample Removing keys
   it('should remove the specified keys from an object', () => {
     const user = { id: 1, name: 'Alice', email: 'alice@example.com', active: true };
-    const result = omit(user, [ 'id', 'email' ]);
+    const result = omit(user, ['id', 'email']);
 
     expect(result).toEqual({ name: 'Alice', active: true });
   });
@@ -233,7 +227,7 @@ describe('omit', () => {
   it('should ignore keys to omit that do not exist in the source object', () => {
     const user = { id: 1, name: 'Alice' };
     // @ts-expect-error Invalid keys
-    const result = omit(user, [ 'age', 'role' ]);
+    const result = omit(user, ['age', 'role']);
 
     expect(result).toEqual({ id: 1, name: 'Alice' });
   });

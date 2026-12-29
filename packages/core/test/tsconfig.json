@@ -7,7 +7,6 @@
     "noImplicitAny": false,
     "checkJs": true,
     "allowJs": true,
-    "types": ["vitest/globals"],
     "noEmit": true,
     "rootDir": "../"
   },

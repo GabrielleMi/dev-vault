@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { safeParse, safeStringify } from '../src';
 
 describe('stringify', () => {
@@ -54,8 +55,8 @@ describe('stringify', () => {
   it('should respect the native array replacer behavior (whitelist)', () => {
     const obj = { id: 1, name: 'Alice', role: 'admin' };
 
-    const result = safeStringify(obj, [ 'id', 'name' ]);
-    expect(result).toBe(JSON.stringify(obj, [ 'id', 'name' ]));
+    const result = safeStringify(obj, ['id', 'name']);
+    expect(result).toBe(JSON.stringify(obj, ['id', 'name']));
   });
 
   it('should format correctly when a function replacer alters values', () => {

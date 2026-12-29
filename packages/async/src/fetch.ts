@@ -376,20 +376,18 @@ const scalarSerialize = (value: unknown, options: SerializerOptions): undefined 
  * @internal
  */
 const appendFormLikeEntries = (target: FormData | URLSearchParams, entries: FormLikeShape) => {
-  Object.entries(entries).forEach(([key, value]) => {
-    const values = Array.isArray(value) ? value : [value];
-
-    values.forEach((entry) => {
+  for (const [key, value] of Object.entries(entries)) {
+    for (const entry of Array.isArray(value) ? value : [value]) {
       if (target instanceof FormData) {
         target.append(key, entry);
-        return;
+        continue;
       }
 
       if (isString(entry)) {
         target.append(key, entry);
       }
-    });
-  });
+    }
+  }
 
   return target;
 };
@@ -429,13 +427,13 @@ const normalizeJsonValue = (value: unknown, options: ResolvedSerializerOptions):
   if (isObject(value)) {
     const normalized: Record<string, unknown> = {};
 
-    Object.keys(value).forEach((subKey) => {
+    for (const subKey of Object.keys(value)) {
       const nextValue = normalizeJsonValue(value[subKey], options);
 
       if (isDefined(nextValue)) {
         normalized[subKey] = nextValue;
       }
-    });
+    }
 
     if (options.omitEmptyObject && Object.keys(normalized).length === 0) {
       return undefined;
@@ -470,13 +468,11 @@ const appendFormLikeValue = (format: FormLikeShape, key: string, value: FormLike
  * @internal
  */
 const mergeFormLikeShapes = (target: FormLikeShape, source: FormLikeShape) => {
-  Object.entries(source).forEach(([key, value]) => {
-    const values = Array.isArray(value) ? value : [value];
-
-    values.forEach((entry) => {
+  for (const [key, value] of Object.entries(source)) {
+    for (const entry of Array.isArray(value) ? value : [value]) {
       appendFormLikeValue(target, key, entry);
-    });
-  });
+    }
+  }
 
   return target;
 };
@@ -521,10 +517,10 @@ const formatFormLike = (key: string, value: unknown, options: ResolvedSerializer
 
   if (isObject(value)) {
     const mergeObjectEntries = (resolveSubKey: (subKey: string) => string) => {
-      Object.keys(value).forEach((subKey) => {
+      for (const subKey of Object.keys(value)) {
         const v = value[subKey];
         mergeFormLikeShapes(format, formatFormLike(resolveSubKey(subKey), v, options));
-      });
+      }
     };
 
     if (options.objectFormat === 'json') {
@@ -699,15 +695,16 @@ function createCombinedAbortSignal(signals: Array<AbortSignal | null | undefined
     }
   };
 
-  active.forEach((s) => {
+  for (const s of active) {
     s.addEventListener('abort', onAbort);
-  });
+  }
 
   return {
-    cleanup: () =>
-      active.forEach((s) => {
+    cleanup: () => {
+      for (const s of active) {
         s.removeEventListener('abort', onAbort);
-      }),
+      }
+    },
     signal: controller.signal
   };
 }

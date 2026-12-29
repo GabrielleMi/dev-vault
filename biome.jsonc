@@ -23,7 +23,10 @@
     "rules": {
       "preset": "recommended",
       "complexity": {
-        "useMaxParams": { "level": "error", "options": { "max": 3 } }
+        "useArraySome": "error",
+        "useMaxParams": { "level": "error", "options": { "max": 3 } },
+        "useSimplifiedLogicExpression": "error",
+        "noForEach": "error"
       },
       "style": {
         "noNegationElse": "error",
@@ -41,6 +44,7 @@
           "level": "error",
           "options": { "allow": ["warn", "error", "debug"] }
         },
+        "noNestedPromises": "error",
         "noVar": "error"
       },
       "nursery": {
