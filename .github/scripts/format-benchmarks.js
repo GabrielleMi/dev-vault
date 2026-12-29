@@ -1,15 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-/**
- * Build a stable benchmark name by joining suite ancestry with the benchmark title.
- * Empty segments are ignored.
- */
 const joinName = (...parts) => parts.filter((part) => typeof part === 'string' && part.trim().length > 0).join(' > ');
 
-/**
- * Vitest JSON has evolved over versions; this helper normalizes the benchmark hz extraction.
- */
 const getHz = (benchmarkLike) => {
   const value = benchmarkLike?.hz ?? benchmarkLike?.result?.benchmark?.hz ?? benchmarkLike?.result?.hz;
   return Number.isFinite(value) ? value : null;
@@ -20,7 +13,13 @@ const decodeHtmlEntities = (value) => {
     return '';
   }
 
-  return value.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').trim();
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&')
+    .trim();
 };
 
 try {
@@ -41,14 +40,11 @@ try {
       return;
     }
 
-    const currentCount = seenNameCount.get(name) ?? 0;
-    const nextCount = currentCount + 1;
+    const nextCount = (seenNameCount.get(name) ?? 0) + 1;
     seenNameCount.set(name, nextCount);
 
-    const uniqueName = nextCount === 1 ? name : `${name} [${nextCount}]`;
-
     formatted.push({
-      name: uniqueName,
+      name: nextCount === 1 ? name : `${name} [${nextCount}]`,
       value: Math.round(hz),
       unit: 'hz'
     });
@@ -61,51 +57,55 @@ try {
 
     for (const task of tasks) {
       if (!task || typeof task !== 'object') {
-        return;
+        continue;
       }
 
       if (task.type === 'suite') {
         walkTasks(task.tasks, [...parents, task.name]);
-        return;
+        continue;
       }
 
       if (task.type === 'benchmark') {
-        const hz = getHz(task);
-        const preferredName = joinName(...parents, task.name);
-        const fallbackName = typeof task.name === 'string' ? task.name : null;
-        const name = preferredName || fallbackName;
-        pushBenchmark(name, hz);
+        const name = joinName(...parents, task.name) || (typeof task.name === 'string' ? task.name : null);
+        pushBenchmark(name, getHz(task));
       }
     }
   };
 
-  if (raw.files) {
-    for (const file of raw.files) {
-      if (file.tasks) {
-        walkTasks(file.tasks, file.name ? [file.name] : []);
-      } else if (file.groups) {
-        for (const group of file.groups) {
-          if (group.benchmarks) {
-            for (const bench of group.benchmarks) {
-              const groupFullName = decodeHtmlEntities(group.fullName);
-              const fullName = joinName(groupFullName, bench.name);
-              pushBenchmark(fullName, getHz(bench));
-            }
-          }
+  const entries = Array.isArray(raw.files) ? raw.files : Array.isArray(raw.testResults) ? raw.testResults : [];
+
+  for (const file of entries) {
+    if (Array.isArray(file.tasks)) {
+      walkTasks(file.tasks, file.name ? [file.name] : []);
+    } else if (Array.isArray(file.groups)) {
+      for (const group of file.groups) {
+        if (!Array.isArray(group.benchmarks)) {
+          continue;
         }
+        const groupFullName = decodeHtmlEntities(group.fullName);
+        for (const bench of group.benchmarks) {
+          pushBenchmark(joinName(groupFullName, bench.name), getHz(bench));
+        }
+      }
+    } else if (Array.isArray(file.assertionResults)) {
+      for (const assertion of file.assertionResults) {
+        const name = joinName(...(assertion.ancestorTitles ?? []), assertion.title);
+        pushBenchmark(name, getHz(assertion));
       }
     }
   }
 
   if (formatted.length === 0) {
-    console.warn('Warning: No benchmarks were formatted. Here is the raw structure keys:', Object.keys(raw));
-    if (raw.files?.[0]) {
-      console.warn('First file keys:', Object.keys(raw.files[0]));
+    console.error('Error: No benchmarks were formatted. Raw keys:', Object.keys(raw));
+    if (entries[0]) {
+      console.error('First entry keys:', Object.keys(entries[0]));
     }
+    process.exit(1);
   }
 
   fs.writeFileSync(outputPath, JSON.stringify(formatted, null, 2));
-  console.debug(`Successfully formatted benchmarks. Output saved to ${outputPath}`);
+  // biome-ignore lint/suspicious/noConsole: Used in CLI
+  console.log(`Successfully formatted ${formatted.length} benchmarks to ${outputPath}`);
 } catch (error) {
   console.error('Failed to parse or format benchmark results:', error);
   process.exit(1);
