@@ -1,5 +1,12 @@
 # @GabrielleMi/core
 
+## 0.7.0
+
+### Minor Changes
+
+- 15acedb: Add new convertTime utility function
+- c7b913f: Added new percentOf utility function
+
 ## 0.6.0
 
 ### Minor Changes

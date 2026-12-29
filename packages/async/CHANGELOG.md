@@ -1,5 +1,13 @@
 # @GabrielleMi/async
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [15acedb]
+- Updated dependencies [c7b913f]
+  - @GabrielleMi/core@0.7.0
+
 ## 0.3.1
 
 ### Patch Changes
