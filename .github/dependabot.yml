@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 5
     open-pull-requests-limit: 10
     groups:
       vitest:
@@ -20,6 +22,10 @@ updates:
         patterns:
           - "typedoc"
           - "typedoc-plugin-*"
+      lint-and-release:
+        patterns:
+          - "@biomejs/*"
+          - "@changesets/*"
       dev-cli:
         patterns:
           - "browser-sync"
@@ -32,4 +38,14 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 5
     open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

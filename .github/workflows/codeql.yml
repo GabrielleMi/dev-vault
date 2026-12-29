@@ -5,16 +5,34 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - '.github/workflows/**'
   schedule:
     - cron: '30 1 * * 0'
 
 jobs:
+  changes:
+    name: Detect CodeQL Changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      codeql: ${{ steps.filter.outputs.codeql }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            codeql:
+              - '**'
+              - '!**.md'
+              - '!docs/**'
+              - '!.github/workflows/**'
+
   analyze:
     name: Analyze
+    needs: changes
+    if: ${{ always() && (github.event_name != 'pull_request' || needs.changes.outputs.codeql == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -36,7 +54,7 @@ jobs:
           languages: ${{ matrix.language }}
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.11.0
 
@@ -53,3 +71,19 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{matrix.language}}"
+
+  codeql-gate:
+    name: CodeQL Gate
+    needs: [changes, analyze]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check CodeQL status
+        run: |
+          if [[ "${{ needs.analyze.result }}" == "failure" ]] || [[ "${{ needs.analyze.result }}" == "cancelled" ]]; then
+            echo "CodeQL analysis failed."
+            exit 1
+          fi
+          echo "CodeQL analysis passed."

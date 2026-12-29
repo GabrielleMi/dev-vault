@@ -3,31 +3,38 @@ name: Lint
 on:
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - '.github/**'
+
+permissions:
+  contents: read
 
 jobs:
+  changes:
+    name: Detect Lintable Changes
+    runs-on: ubuntu-latest
+    outputs:
+      lint: ${{ steps.filter.outputs.lint }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            lint:
+              - '**'
+              - '!**.md'
+              - '!docs/**'
+              - '!.github/**'
+
   lint:
+    name: Biome Lint
+    needs: changes
+    if: ${{ needs.changes.outputs.lint == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 20
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Setup Biome
         uses: biomejs/setup-biome@v2
@@ -43,3 +50,17 @@ jobs:
             exit 0
           fi
           echo "$CHANGED_FILES" | xargs biome lint
+
+  lint-gate:
+    name: Lint Gate
+    needs: [changes, lint]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check lint status
+        run: |
+          if [[ "${{ needs.lint.result }}" == "failure" ]] || [[ "${{ needs.lint.result }}" == "cancelled" ]]; then
+            echo "Lint failed."
+            exit 1
+          fi
+          echo "Lint passed."

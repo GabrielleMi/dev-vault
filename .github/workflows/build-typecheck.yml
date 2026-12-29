@@ -1,0 +1,72 @@
+name: Build & Typecheck
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect Build Changes
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            build:
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tsconfig*.json'
+
+  build-and-typecheck:
+    name: Build & Typecheck
+    needs: changes
+    if: ${{ needs.changes.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build modified packages
+        run: |
+          git fetch origin main --depth=1
+          pnpm --filter "...[origin/main]" build
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
+
+  build-gate:
+    name: Build & Typecheck Gate
+    needs: [changes, build-and-typecheck]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check build & typecheck status
+        run: |
+          if [[ "${{ needs.build-and-typecheck.result }}" == "failure" ]] || [[ "${{ needs.build-and-typecheck.result }}" == "cancelled" ]]; then
+            echo "Build & Typecheck failed."
+            exit 1
+          fi
+          echo "Build & Typecheck passed."
