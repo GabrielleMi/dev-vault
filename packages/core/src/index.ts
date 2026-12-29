@@ -148,6 +148,7 @@ export {
 /** @category Time */
 export {
   type ConvertableTimeUnit,
+  convertTime,
   convertTimeUnit
 } from './time.js';
 
