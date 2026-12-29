@@ -1,7 +1,7 @@
 // test/test-utils.ts
 import * as path from 'node:path';
-import { Application } from 'typedoc';
 import { fileURLToPath } from 'node:url';
+import { Application, TSConfigReader } from 'typedoc';
 import { load } from '../src';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,16 +15,19 @@ export async function createTestApp(options: TestAppOptions = {}) {
   const tsconfig = path.resolve(__dirname, './tsconfig.json').replace(/\\/g, '/');
   const packageRoot = path.resolve(__dirname, '..').replace(/\\/g, '/');
 
-  const app = await Application.bootstrap({
-    entryPoints: [entryPoint],
-    tsconfig: tsconfig,
-    entryPointStrategy: 'expand',
-    basePath: packageRoot,
-    skipErrorChecking: true,
-    logLevel: 'None',
-    cleanOutputDir: false,
-    disableSources: options.disableSources
-  });
+  const app = await Application.bootstrap(
+    {
+      entryPoints: [entryPoint],
+      tsconfig: tsconfig,
+      entryPointStrategy: 'expand',
+      basePath: packageRoot,
+      skipErrorChecking: true,
+      logLevel: 'None',
+      cleanOutputDir: false,
+      disableSources: options.disableSources
+    },
+    [new TSConfigReader()]
+  );
 
   load(app);
   const project = await app.convert();
@@ -33,5 +36,5 @@ export async function createTestApp(options: TestAppOptions = {}) {
     throw new Error('TypeDoc conversion failed. Check your paths and ts configs.');
   }
 
-  return [ project, app ] as const;
+  return [project, app] as const;
 }

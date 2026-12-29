@@ -16,11 +16,11 @@
     "test:coverage": "vitest run --coverage",
     "test:bench": "vitest bench",
     "update": "pnpm up --i -r",
-    "docs:build": "typedoc",
+    "docs:build": "pnpm --filter @GabrielleMi/typedoc-plugin-vitest-examples run build && typedoc",
     "docs:clean": "node -e \"const fs = require('fs'); ['docs', 'node_modules/.cache/typedoc'].forEach(p => fs.rmSync(p, { recursive: true, force: true }));\"",
-    "docs:watch": "typedoc --entryPointStrategy expand --watch",
-    "serve:docs": "browser-sync start --server docs --files \"docs\" --port 8080 --no-ui --no-notify",
-    "dev:docs": "concurrently \"pnpm run docs:watch\" \"pnpm run serve:docs\"",
+    "docs:watch": "typedoc --entryPointStrategy resolve --entryPoints \"packages/*/src/index.ts\" --tsconfig tsconfig.docs.json --watch",
+    "serve:docs": "vite --config vite.docs.config.js",
+    "dev:docs": "pnpm --filter @GabrielleMi/typedoc-plugin-vitest-examples run build && concurrently \"pnpm run docs:watch\" \"pnpm run serve:docs\"",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write ."
   },
@@ -28,12 +28,19 @@
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.11.0",
+  "pnpm": {
+    "overrides": {
+      "markdown-it": "14.3.3",
+      "brace-expansion": "^5.0.12",
+      "terser": "^5.51.3",
+      "esbuild": "^0.28.1"
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@changesets/cli": "^3.2.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "browser-sync": "^3.0.4",
     "concurrently": "^10.1.0",
     "globals": "^17.15.1",
     "typedoc": "^0.28.20",
