@@ -3,6 +3,10 @@ name: Performance Benchmarks
 on:
   pull_request:
     branches: [ main ]
+    paths:
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'vitest.config.*'
 
 permissions:
   pull-requests: write
@@ -11,13 +15,14 @@ permissions:
 jobs:
   benchmark:
     name: Vitest Benchmark
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.11.0
 

@@ -10,6 +10,7 @@
   "scripts": {
     "release": "pnpm build && changeset publish",
     "build": "pnpm --filter \"@GabrielleMi/*\" run build",
+    "typecheck": "tsc -b --emitDeclarationOnly",
     "clean": "tsc -b --clean",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
