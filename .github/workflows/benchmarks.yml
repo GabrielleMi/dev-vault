@@ -33,6 +33,12 @@ jobs:
       - name: Run Vitest Benchmarks
         run: pnpm exec vitest bench --run --reporter=json --outputFile=vitest-raw.json
 
+      - name: Inspect JSON report on failure
+        if: failure()
+        run: |
+          node -e "const r = require('./vitest-raw.json'); console.log({ success: r.success, numFailedTestSuites: r.numFailedTestSuites, numFailedTests: r.numFailedTests });"
+          pnpm exec vitest bench --run
+
       - name: Format Benchmark Results
         run: node .github/scripts/format-benchmarks.js
 
