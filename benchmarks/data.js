@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798578502018,
+  "lastUpdate": 1798578837996,
   "repoUrl": "https://github.com/GabrielleMi/dev-vault",
   "entries": {
     "Vitest Performance Run": [
@@ -15144,6 +15144,51 @@ window.BENCHMARK_DATA = {
           {
             "name": "sort() - Dataset 2 (10000 items)",
             "value": 11809.879878,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "GabrielleMi",
+            "username": "GabrielleMi"
+          },
+          "committer": {
+            "name": "GabrielleMi",
+            "username": "GabrielleMi"
+          },
+          "id": "04ab70997e24af804a32793e0d417aafbfc8f7c6",
+          "message": "chore(deps): replace browser-sync with vite & patch transitive vulnerabilities",
+          "timestamp": "2026-08-22T19:09:53Z",
+          "url": "https://github.com/GabrielleMi/dev-vault/pull/121/commits/04ab70997e24af804a32793e0d417aafbfc8f7c6"
+        },
+        "date": 1798578837240,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "getEntry()",
+            "value": 31403.887439,
+            "unit": "ms"
+          },
+          {
+            "name": "search() - Dataset 1 (100 items)",
+            "value": 13771.700537,
+            "unit": "ms"
+          },
+          {
+            "name": "search() - Dataset 2 (10000 items)",
+            "value": 13544.545632,
+            "unit": "ms"
+          },
+          {
+            "name": "sort() - Dataset 1 (100 items)",
+            "value": 12008.065209,
+            "unit": "ms"
+          },
+          {
+            "name": "sort() - Dataset 2 (10000 items)",
+            "value": 11827.743964000001,
             "unit": "ms"
           }
         ]
