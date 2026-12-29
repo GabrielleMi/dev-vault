@@ -1,24 +1,33 @@
 {
-    "entryPoints": [
-      "packages/*"
-    ],
-    "customCss": "docs-src/theme.css",
-    "name": "Dev Vault",
-    "entryPointStrategy": "packages",
-    "includeVersion": false,
-    "excludeExternals": true,
-    "excludeInternal": true,
-    "cleanOutputDir": true,
-    "navigation": {
-      "includeGroups": true,
-      "includeFolders": false,
-      "includeCategories": true
-    },
-    "categoryOrder": ["Packages", "*"],
-    "defaultCategory": "Packages",
-    "plugin": [
-      "@GabrielleMi/typedoc-plugin-vitest-examples",
-      "typedoc-plugin-mdn-links",
-      "./docs-src/rename-modules.cjs"
-    ]
+  "entryPoints": ["packages/*"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/test/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.bench.ts",
+    "**/vitest.config.ts"
+  ],
+  "customCss": "docs-src/theme.css",
+  "name": "Dev Vault",
+  "entryPointStrategy": "packages",
+  "includeVersion": false,
+  "excludeExternals": true,
+  "excludeInternal": true,
+  "cleanOutputDir": false,
+  "navigation": {
+    "includeGroups": true,
+    "includeFolders": false,
+    "includeCategories": true
+  },
+  "externalSymbolLinkMappings": {
+    "typescript": {
+      "__type.json": "https://mozilla.org",
+      "Body.text": "https://mozilla.org",
+      "Body.blob": "https://mozilla.org"
+    }
+  },
+  "categoryOrder": ["Packages", "*"],
+  "defaultCategory": "Packages",
+  "plugin": ["@GabrielleMi/typedoc-plugin-vitest-examples", "typedoc-plugin-mdn-links", "./docs-src/rename-modules.cjs"]
 }

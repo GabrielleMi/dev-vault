@@ -1,5 +1,5 @@
 /**
- * Executes an array of promise-returning functions sequentially, yielding each result 
+ * Executes an array of promise-returning functions sequentially, yielding each result
  * as soon as it resolves.
  * @template T - The type of the resolved value.
  * @param promises - An array of functions, each returning a promise.
@@ -38,7 +38,7 @@ export async function* streamPromises<T>(promises: (() => Promise<T>)[]) {
 }
 
 /**
- * Executes an array of promise-returning functions sequentially, yielding the status 
+ * Executes an array of promise-returning functions sequentially, yielding the status
  * of each promise (fulfilled or rejected) as soon as it completes.
  * This is the streaming equivalent of {@link Promise.allSettled}.
  * @template T - The type of the resolved value.
@@ -75,7 +75,7 @@ export const Sequential = {
    * @remarks
    * This implementation mimics the behavior of the native {@link Promise.all}
    * but ensures that operations are executed sequentially rather than in parallel.
-   * For very large data volumes, prefer streamPromises to avoid excessive memory usage.  
+   * For very large data volumes, prefer streamPromises to avoid excessive memory usage.
    * @throws Error if any function in the sequence rejects.
    * @example
    * const results = await Sequential.all([() => fetch('/a'), () => fetch('/b')]);
@@ -93,7 +93,7 @@ export const Sequential = {
    * @remarks
    * Inspired by {@link Promise.allSettled}. Unlike the native version which runs
    * operations concurrently, this method waits for each promise to resolve
-   * before starting the next one.  
+   * before starting the next one.
    * For very large data volumes, prefer streamPromises to avoid excessive memory usage.
    * @example
    * const results = await Sequential.allSettled([() => fetch('/a'), () => fetch('/b')]);
