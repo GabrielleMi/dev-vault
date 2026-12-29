@@ -3,6 +3,10 @@ name: Performance Benchmarks
 on:
   pull_request:
     branches: [ main ]
+    paths:
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'vitest.config.*'
 
 permissions:
   pull-requests: write
