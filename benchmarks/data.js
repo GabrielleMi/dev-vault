@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798524883991,
+  "lastUpdate": 1798525140946,
   "repoUrl": "https://github.com/GabrielleMi/dev-vault",
   "entries": {
     "Vitest Performance Run": [
@@ -14784,6 +14784,51 @@ window.BENCHMARK_DATA = {
           {
             "name": "sort() - Dataset 2 (10000 items)",
             "value": 11815.903091,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "GabrielleMi",
+            "username": "GabrielleMi"
+          },
+          "committer": {
+            "name": "GabrielleMi",
+            "username": "GabrielleMi"
+          },
+          "id": "58e27f217f5abbe0391a6861572a142bd961573c",
+          "message": "chore(deps): bump actions/upload-artifact from 4 to 7",
+          "timestamp": "2026-08-22T19:09:53Z",
+          "url": "https://github.com/GabrielleMi/dev-vault/pull/113/commits/58e27f217f5abbe0391a6861572a142bd961573c"
+        },
+        "date": 1798525140522,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "getEntry()",
+            "value": 31395.911605,
+            "unit": "ms"
+          },
+          {
+            "name": "search() - Dataset 1 (100 items)",
+            "value": 13747.499797,
+            "unit": "ms"
+          },
+          {
+            "name": "search() - Dataset 2 (10000 items)",
+            "value": 13556.419660999998,
+            "unit": "ms"
+          },
+          {
+            "name": "sort() - Dataset 1 (100 items)",
+            "value": 11989.828285,
+            "unit": "ms"
+          },
+          {
+            "name": "sort() - Dataset 2 (10000 items)",
+            "value": 11856.72743,
             "unit": "ms"
           }
         ]
