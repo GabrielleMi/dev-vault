@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { clamp, safeDivide } from '../src';
 import { percentOf, toNumber } from '../src/number.js';
 

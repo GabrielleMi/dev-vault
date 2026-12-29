@@ -1,9 +1,10 @@
+import { describe, expect, it } from 'vitest';
 import { cloneDeep } from '../src';
 
 describe('cloneDeep', () => {
   describe('arrays', () => {
     it('should be deep cloned', () => {
-      const original = [ 1, 2, [ 3, 4 ] ];
+      const original = [1, 2, [3, 4]];
       const cloned = cloneDeep(original);
 
       expect(cloned).toEqual(original);
@@ -116,9 +117,9 @@ describe('cloneDeep', () => {
 
       // @ts-expect-error testing
       const original = new Map([
-        [ 'key1', 'value1' ],
-        [ 2, objInMap ],
-        [ objInMap, 3 ]
+        ['key1', 'value1'],
+        [2, objInMap],
+        [objInMap, 3]
       ]);
       const cloned = cloneDeep(original);
 
@@ -128,17 +129,20 @@ describe('cloneDeep', () => {
       expect(cloned.get(2)).not.toBe(original.get(2));
       // @ts-expect-error testing
       expect(cloned.get(2)).toEqual(original.get(2));
+      // @ts-expect-error testing
       expect(Array.from(cloned.keys()).find((k) => k.val === 1)).not.toBe(objInMap);
     });
 
     it('should deep clone Set objects', () => {
       const objInSet = { val: 1 };
-      const original = new Set([ 1, 'a', objInSet ]);
+      const original = new Set([1, 'a', objInSet]);
       const cloned = cloneDeep(original);
 
       expect(cloned).toEqual(original);
       expect(cloned).not.toBe(original);
+      // @ts-expect-error testing
       expect(Array.from(cloned.values()).find((v) => v.val === 1)).not.toBe(objInSet);
+      // @ts-expect-error testing
       expect(Array.from(cloned.values()).find((v) => v.val === 1)).toEqual(objInSet);
     });
 
@@ -152,7 +156,6 @@ describe('cloneDeep', () => {
       expect(cloned).not.toBe(original);
       expect(cloned instanceof FormData).toBe(true);
 
-      // @ts-expect-error testing
       const originalEntries = Array.from(original.entries());
       const clonedEntries = Array.from(cloned.entries());
 
@@ -164,7 +167,6 @@ describe('cloneDeep', () => {
       expect(clonedEntries[1][1] instanceof File).toBe(true);
 
       cloned.append('newField', 'newValue');
-      // @ts-expect-error testing
       expect(Array.from(original.entries()).length).toBe(2);
       expect(Array.from(cloned.entries()).length).toBe(3);
     });
@@ -257,13 +259,15 @@ describe('cloneDeep', () => {
           prop2: new Date('2023-01-01'),
           prop3: { subProp: /regex/i }
         },
-        new Map([[ 'mKey', { mVal: 1 } ]]),
-        new Set([ 10, { sVal: 20 } ])
+        new Map([['mKey', { mVal: 1 }]]),
+        new Set([10, { sVal: 20 }])
       ],
       settings: {
         enabled: true,
         config: null,
-        callback: () => { /* noop */ }
+        callback: () => {
+          /* noop */
+        }
       },
       circular: {},
       formData: new FormData()
@@ -293,6 +297,7 @@ describe('cloneDeep', () => {
 
     expect(cloned.data[2]).not.toBe(original.data[2]);
     expect(cloned.data[2] instanceof Set).toBe(true);
+    // @ts-expect-error testing
     expect(Array.from(cloned.data[2].values()).find((v) => v.sVal === 20)).not.toBe(
       // @ts-expect-error testing
       Array.from(original.data[2].values()).find((v) => v.sVal === 20)
@@ -305,19 +310,20 @@ describe('cloneDeep', () => {
 
     expect(cloned.formData).not.toBe(original.formData);
     expect(cloned.formData instanceof FormData).toBe(true);
-    // @ts-expect-error testing
     expect(Array.from(cloned.formData.entries())).toEqual(Array.from(original.formData.entries()));
 
     cloned.name = 'Modified';
+    // @ts-expect-error testing
     cloned.data[0].prop1 = 'newVal';
-    (cloned.data[1]).get('mKey').mVal = 99;
+    // @ts-expect-error testing
+    cloned.data[1].get('mKey').mVal = 99;
     cloned.settings.enabled = false;
 
     expect(original.name).toBe('Complex Object');
     // @ts-expect-error testing
     expect(original.data[0].prop1).toBe('value1');
     // @ts-expect-error testing
-    expect((original.data[1]).get('mKey').mVal).toBe(1);
+    expect(original.data[1].get('mKey').mVal).toBe(1);
     expect(original.settings.enabled).toBe(true);
   });
 });

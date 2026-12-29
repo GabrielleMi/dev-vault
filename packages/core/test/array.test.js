@@ -1,11 +1,12 @@
+import { describe, expect, it } from 'vitest';
 import { isIncluded, splitInChunks } from '../src/array.js';
 import { safeArray, toArray } from '../src/index.js';
 
 describe('safeArray', () => {
   it('should return the array itself if the value is an array', () => {
-    const arr = [ 'a', 'b', 'c' ];
+    const arr = ['a', 'b', 'c'];
     expect(safeArray(arr)).toBe(arr);
-    expect(safeArray([ 1, 2 ])).toEqual([ 1, 2 ]);
+    expect(safeArray([1, 2])).toEqual([1, 2]);
   });
 
   it('should return an empty array if the value is null', () => {
@@ -43,10 +44,10 @@ describe('safeArray', () => {
 
 describe('toArray', () => {
   it('should return the array itself if the value is an array', () => {
-    const arr = [ 1, 2, 3 ];
+    const arr = [1, 2, 3];
     expect(toArray(arr)).toBe(arr);
-    expect(toArray([ 'a', 'b' ])).toEqual([ 'a', 'b' ]);
-    expect(toArray([ null, undefined, 0, false, '' ])).toEqual([ null, undefined, 0, false, '' ]);
+    expect(toArray(['a', 'b'])).toEqual(['a', 'b']);
+    expect(toArray([null, undefined, 0, false, ''])).toEqual([null, undefined, 0, false, '']);
   });
 
   it('should return an empty array if the value is null', () => {
@@ -105,29 +106,33 @@ describe('toArray', () => {
 describe('splitInChunks', () => {
   // @isTestExample Splitting an array
   it('should split an array into even chunks', () => {
-    const arr = [ 1, 2, 3, 4, 5, 6 ];
-    expect(splitInChunks(arr, 2)).toEqual([ [ 1, 2 ], [ 3, 4 ], [ 5, 6 ] ]);
+    const arr = [1, 2, 3, 4, 5, 6];
+    expect(splitInChunks(arr, 2)).toEqual([
+      [1, 2],
+      [3, 4],
+      [5, 6]
+    ]);
   });
 
   it('should split an array into uneven chunks (last chunk smaller)', () => {
-    const arr = [ 1, 2, 3, 4, 5 ];
-    const expected = [ [ 1, 2 ], [ 3, 4 ], [5] ];
+    const arr = [1, 2, 3, 4, 5];
+    const expected = [[1, 2], [3, 4], [5]];
     expect(splitInChunks(arr, 2)).toEqual(expected);
   });
 
   it('should handle a chunkSize equal to the array length', () => {
-    const arr = [ 'a', 'b', 'c' ];
-    expect(splitInChunks(arr, 3)).toEqual([[ 'a', 'b', 'c' ]]);
+    const arr = ['a', 'b', 'c'];
+    expect(splitInChunks(arr, 3)).toEqual([['a', 'b', 'c']]);
   });
 
   it('should handle a chunkSize larger than the array length', () => {
-    const arr = [ 10, 20 ];
-    expect(splitInChunks(arr, 5)).toEqual([[ 10, 20 ]]);
+    const arr = [10, 20];
+    expect(splitInChunks(arr, 5)).toEqual([[10, 20]]);
   });
 
   it('should return chunks where each contains only one element when chunkSize is 1', () => {
-    const arr = [ 'x', 'y', 'z' ];
-    expect(splitInChunks(arr, 1)).toEqual([ ['x'], ['y'], ['z'] ]);
+    const arr = ['x', 'y', 'z'];
+    expect(splitInChunks(arr, 1)).toEqual([['x'], ['y'], ['z']]);
   });
 
   it('should return an empty array when the input array is empty', () => {
@@ -144,23 +149,23 @@ describe('splitInChunks', () => {
 
   // @isTestExample Invalid chunk value (0 or lower)
   it('should return the original array as a single chunk when chunkSize is 0', () => {
-    const arr = [ 1, 2, 3 ];
+    const arr = [1, 2, 3];
     const chunkSize = 0;
     // @ts-expect-error test
-    expect(splitInChunks(arr, chunkSize)).toEqual([[ 1, 2, 3 ]]);
+    expect(splitInChunks(arr, chunkSize)).toEqual([[1, 2, 3]]);
   });
 
   it('should return the original array as a single chunk when chunkSize is negative', () => {
-    const arr = [ 'a', 'b' ];
+    const arr = ['a', 'b'];
     const chunkSize = -5;
-    const expected = [[ 'a', 'b' ]];
+    const expected = [['a', 'b']];
     // @ts-expect-error test
     expect(splitInChunks(arr, chunkSize)).toEqual(expected);
   });
 
   it('should work correctly with an array of strings', () => {
-    const arr = [ 'apple', 'banana', 'cherry', 'date', 'elderberry' ];
-    const expected = [ [ 'apple', 'banana' ], [ 'cherry', 'date' ], ['elderberry'] ];
+    const arr = ['apple', 'banana', 'cherry', 'date', 'elderberry'];
+    const expected = [['apple', 'banana'], ['cherry', 'date'], ['elderberry']];
     expect(splitInChunks(arr, 2)).toEqual(expected);
   });
 
@@ -169,39 +174,50 @@ describe('splitInChunks', () => {
     const obj2 = { id: 2, name: 'Bob' };
     const obj3 = { id: 3, name: 'Charlie' };
     const obj4 = { id: 4, name: 'David' };
-    const arr = [ obj1, obj2, obj3, obj4 ];
-    const expected = [ [ obj1, obj2, obj3 ], [obj4] ];
+    const arr = [obj1, obj2, obj3, obj4];
+    const expected = [[obj1, obj2, obj3], [obj4]];
     expect(splitInChunks(arr, 3)).toEqual(expected);
   });
 
   it('should work correctly with a mixed array', () => {
-    const arr = [ 1, 'two', true, { four: 4 } ];
-    const expected = [ [ 1, 'two' ], [ true, { four: 4 } ] ];
+    const arr = [1, 'two', true, { four: 4 }];
+    const expected = [
+      [1, 'two'],
+      [true, { four: 4 }]
+    ];
     expect(splitInChunks(arr, 2)).toEqual(expected);
   });
 });
 
 describe('isIncluded', () => {
   it('should return true for primitive values present in the array', () => {
-    expect(isIncluded(1, [ 1, 2, 3 ])).toBe(true);
-    expect(isIncluded('hello', [ 'hi', 'hello' ])).toBe(true);
-    expect(isIncluded(true, [ false, true ])).toBe(true);
+    expect(isIncluded(1, [1, 2, 3])).toBe(true);
+    expect(isIncluded('hello', ['hi', 'hello'])).toBe(true);
+    expect(isIncluded(true, [false, true])).toBe(true);
   });
 
   it('should return false for primitive values not present in the array', () => {
-    expect(isIncluded(4, [ 1, 2, 3 ])).toBe(false);
-    expect(isIncluded('world', [ 'hi', 'hello' ])).toBe(false);
+    expect(isIncluded(4, [1, 2, 3])).toBe(false);
+    expect(isIncluded('world', ['hi', 'hello'])).toBe(false);
   });
 
   it('should handle object equivalence (if isEquivalent supports it)', () => {
     const obj = { a: 1 };
-    expect(isIncluded(obj, [ { b: 2 }, obj ])).toBe(true);
+    expect(isIncluded(obj, [{ b: 2 }, obj])).toBe(true);
 
-    expect(isIncluded({ a: 1 }, [ { a: 1 }, { b: 2 } ])).toBe(true);
+    expect(isIncluded({ a: 1 }, [{ a: 1 }, { b: 2 }])).toBe(true);
   });
 
   it('should handle array equivalence', () => {
-    expect(isIncluded([ 1, 2 ], [ [ 1, 2 ], [ 3, 4 ] ])).toBe(true);
+    expect(
+      isIncluded(
+        [1, 2],
+        [
+          [1, 2],
+          [3, 4]
+        ]
+      )
+    ).toBe(true);
   });
 
   it('should return false for empty arrays', () => {
@@ -209,7 +225,7 @@ describe('isIncluded', () => {
   });
 
   it('should handle null and undefined', () => {
-    expect(isIncluded(null, [ null, 1 ])).toBe(true);
-    expect(isIncluded(undefined, [ 1, undefined ])).toBe(true);
+    expect(isIncluded(null, [null, 1])).toBe(true);
+    expect(isIncluded(undefined, [1, undefined])).toBe(true);
   });
 });

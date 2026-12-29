@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { isBool, isEmpty, isEquivalent, isObject, isPrimitive } from '../src/index.js';
 import { isDefined, isNil, isNumber } from '../src/is.js';
 
