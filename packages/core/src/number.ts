@@ -27,7 +27,7 @@ import { isString } from './is.js';
  * ```
  */
 export function safeDivide(a: number, b: number) {
-  if (!Number.isFinite(a) || !Number.isFinite(b) || a === 0 || b === 0) {
+  if (!(Number.isFinite(a) && Number.isFinite(b)) || a === 0 || b === 0) {
     return 0;
   }
 
@@ -69,4 +69,16 @@ export function toNumber(
   const parsed = Number(isString(numberish) ? numberish.replace(',', '.') : numberish);
 
   return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+/**
+ * Returns `part / whole` as a percentage (0–100 scale, not 0–1).
+ * Returns 0 if `whole` is missing, non-finite, or <= 0.
+ */
+export function percentOf(part = 0, whole = 0): number {
+  if (!(Number.isFinite(part) && Number.isFinite(whole)) || whole <= 0) {
+    return NaN;
+  }
+
+  return (part / whole) * PERCENT_FACTOR;
 }

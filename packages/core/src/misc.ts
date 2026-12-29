@@ -78,9 +78,9 @@ const _cloneDeep = <T>(value: T, hash = new WeakMap()): T => {
     const clone = Object.create(Object.getPrototypeOf(value));
     hash.set(value as object, clone);
 
-    Object.keys(value as object).forEach((key) => {
+    for (const key of Object.keys(value as object)) {
       clone[key] = _cloneDeep((value as Record<string, unknown>)[key], hash);
-    });
+    }
 
     return clone as T;
   }

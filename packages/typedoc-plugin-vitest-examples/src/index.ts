@@ -28,7 +28,7 @@ export function load(app: Application) {
   const currentTags = app.options.getValue('blockTags') as string[];
   const tagsSet = new Set(currentTags);
 
-  tagsToDeclare.forEach((tag) => {
+  for (const tag of tagsToDeclare) {
     if (!app.options.getDeclaration(tag.name)) {
       app.options.addDeclaration({
         name: tag.name,
@@ -38,7 +38,7 @@ export function load(app: Application) {
 
       tagsSet.add(tag.name);
     }
-  });
+  }
 
   app.options.setValue('blockTags', Array.from(tagsSet));
 
@@ -77,7 +77,7 @@ export function load(app: Application) {
       return;
     }
 
-    examplesFromTestsTags.forEach((examplesFromTestsTag) => {
+    for (const examplesFromTestsTag of examplesFromTestsTags) {
       const relativeTestFilePath = examplesFromTestsTag.content
         .map((part: CommentDisplayPart) => part.text)
         .join('')
@@ -85,7 +85,7 @@ export function load(app: Application) {
 
       if (!relativeTestFilePath) {
         app.logger.warn(log(`${declarationReflection.name} has no path specified. Skipping.`));
-        return;
+        continue;
       }
 
       const absoluteTestFilePath = path.resolve(sourceFileDir, relativeTestFilePath);
@@ -102,7 +102,7 @@ export function load(app: Application) {
             `Test file not found at: ${absoluteTestFilePath} for ${declarationReflection.name}. Please verify the path in the @examplesFromTests tag.`
           )
         );
-        return;
+        continue;
       }
 
       const addedExamplesCount = processReflectionTests(app, declarationReflection, absoluteTestFilePath);
@@ -117,7 +117,7 @@ export function load(app: Application) {
           )
         );
       }
-    });
+    }
   });
 
   app.converter.on(Converter.EVENT_END, () => {

@@ -7,116 +7,107 @@
  * @packageDocumentation
  */
 
+/** @category Array */
 export {
-  LRUCache,
+  type AssertArray,
+  isIncluded,
+  safeArray,
+  splitInChunks,
+  toArray
+} from './array.js';
+export {
   CollatorsCache,
+  DateTimeFormatsCache,
   IntlCache,
-  NumberFormatsCache,
-  DateTimeFormatsCache
+  LRUCache,
+  NumberFormatsCache
 } from './cache.js';
-
 /** @category Constants */
 export {
-  STRING,
-  NUMBER,
   BIGINT,
   BOOLEAN,
-  OBJECT,
-  FUNCTION,
-
   DAY,
   DAYS_PER_WEEK,
+  DELETE,
+  EMPTY_ARRAY,
+  EMPTY_OBJECT,
+  FUNCTION,
+  GET,
   HOUR,
   HOURS_PER_DAY,
-  MILLISECOND,
-  MINUTE,
-  MIN_PER_HOUR,
-  MONTH,
-  MONTHS_PER_YEAR,
-  MS_PER_SEC,
-  SECOND,
-  SEC_PER_MIN,
-  WEEK,
-  YEAR,
-
-  POST,
-  PATCH,
-  GET,
-  DELETE,
-  PUT,
-
   HTTP_BAD_REQUEST,
+  HTTP_CODES,
   HTTP_CONFLICT,
   HTTP_CREATED,
   HTTP_FORBIDDEN,
   HTTP_INTERNAL_SERVER_ERROR,
   HTTP_METHOD_NOT_ALLOWED,
+  HTTP_NO_CONTENT,
   HTTP_NOT_FOUND,
   HTTP_NOT_MODIFIED,
-  HTTP_NO_CONTENT,
   HTTP_OK,
   HTTP_UNAUTHORIZED,
   HTTP_UNPROCESSABLE_ENTITY,
-  HTTP_CODES,
-
-  EMPTY_OBJECT,
-  EMPTY_ARRAY,
-  NOOP
+  MILLISECOND,
+  MIN_PER_HOUR,
+  MINUTE,
+  MONTH,
+  MONTHS_PER_YEAR,
+  MS_PER_SEC,
+  NOOP,
+  NUMBER,
+  OBJECT,
+  PATCH,
+  POST,
+  PUT,
+  SEC_PER_MIN,
+  SECOND,
+  STRING,
+  WEEK,
+  YEAR
 } from './constants.js';
-
-/** @category Array */
-export {
-  safeArray,
-  toArray,
-  isIncluded,
-  splitInChunks,
-
-  type AssertArray
-} from './array.js';
 
 /** @category Security */
 export {
   buildCSP,
-
   type CSP,
-  type CSPDirectiveList,
-  type CSPSource,
-  type CSPSelf,
   type CSPAll,
+  type CSPDirectiveList,
   type CSPNone,
+  type CSPSelf,
+  type CSPSource,
   type FrameAncestorSource
 } from './csp.js';
 
 /** @category Validation */
 export {
-  isDefined,
-  isObject,
-  isEmpty,
   isArray,
   isBigInt,
   isBool,
+  isDefined,
+  isEmpty,
+  isEquivalent,
   isFn,
   isNil,
   isNumber,
+  isObject,
   isPrimitive,
-  isString,
-  isEquivalent
+  isString
 } from './is.js';
 
 /** @category Serialization */
 export {
-  safeStringify,
-  safeParse
+  safeParse,
+  safeStringify
 } from './json.js';
 
 /** @category Cloning */
-export {
-  cloneDeep
-} from './misc.js';
+export { cloneDeep } from './misc.js';
 
 /** @category Math */
 export {
   clamp,
+  percentOf,
   safeDivide,
   toNumber
 } from './number.js';
@@ -125,48 +116,45 @@ export {
 export {
   getEntry,
   getEntryAt,
-  pick,
+  merge,
   omit,
-  merge
+  pick
 } from './object.js';
 
 /** @category Search */
 export {
-  search,
-
   type SearchKey,
-  type SearchKeyConfig
+  type SearchKeyConfig,
+  search
 } from './search.js';
 
 /** @category Sort */
 export {
-  sort,
-
+  type SortConfigs,
+  type SortKey,
   type SortKeyConfig,
   type SortKeyFn,
   type SortKeyStr,
-  type SortKey,
-  type SortConfigs
+  sort
 } from './sort.js';
 
 /** @category Strings */
 export {
-  safeJoin,
+  isStrEqualCi,
   normalizeStr,
-  isStrEqualCi
+  safeJoin
 } from './string.js';
 
 /** @category Time */
 export {
-  convertTimeUnit,
-
-  type ConvertableTimeUnit
+  type ConvertableTimeUnit,
+  convertTimeUnit
 } from './time.js';
 
 /** @category Types */
 export type {
-  Positive,
   AssertPositive,
-  Primitive,
-  Falsy
+  Falsy,
+  Positive,
+  Primitive
 } from './types.js';

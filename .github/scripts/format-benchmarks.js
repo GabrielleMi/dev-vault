@@ -37,7 +37,7 @@ try {
   const seenNameCount = new Map();
 
   const pushBenchmark = (name, hz) => {
-    if (!name || !Number.isFinite(hz)) {
+    if (!(name && Number.isFinite(hz))) {
       return;
     }
 
@@ -59,7 +59,7 @@ try {
       return;
     }
 
-    tasks.forEach((task) => {
+    for (const task of tasks) {
       if (!task || typeof task !== 'object') {
         return;
       }
@@ -76,25 +76,25 @@ try {
         const name = preferredName || fallbackName;
         pushBenchmark(name, hz);
       }
-    });
+    }
   };
 
   if (raw.files) {
-    raw.files.forEach((file) => {
+    for (const file of raw.files) {
       if (file.tasks) {
         walkTasks(file.tasks, file.name ? [file.name] : []);
       } else if (file.groups) {
-        file.groups.forEach((group) => {
+        for (const group of file.groups) {
           if (group.benchmarks) {
-            group.benchmarks.forEach((bench) => {
+            for (const bench of group.benchmarks) {
               const groupFullName = decodeHtmlEntities(group.fullName);
               const fullName = joinName(groupFullName, bench.name);
               pushBenchmark(fullName, getHz(bench));
-            });
+            }
           }
-        });
+        }
       }
-    });
+    }
   }
 
   if (formatted.length === 0) {

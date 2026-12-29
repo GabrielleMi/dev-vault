@@ -1,5 +1,5 @@
 import { isBool, isEmpty, isEquivalent, isObject, isPrimitive } from '../src/index.js';
-import { isDefined, isNil } from '../src/is.js';
+import { isDefined, isNil, isNumber } from '../src/is.js';
 
 describe('isEmpty', () => {
   describe('when value is an array', () => {
@@ -10,7 +10,7 @@ describe('isEmpty', () => {
 
     it('should return false for a non-empty array', () => {
       expect(isEmpty([1])).toBe(false);
-      expect(isEmpty([ 'a', 'b' ])).toBe(false);
+      expect(isEmpty(['a', 'b'])).toBe(false);
       expect(isEmpty([null])).toBe(false);
     });
   });
@@ -208,7 +208,7 @@ describe('isPrimitive', () => {
   // @isTestExample Non Primitives
   it('should return false for an array', () => {
     expect(isPrimitive([])).toBe(false);
-    expect(isPrimitive([ 1, 2 ])).toBe(false);
+    expect(isPrimitive([1, 2])).toBe(false);
   });
 
   // @isTestExample Non Primitives
@@ -304,16 +304,16 @@ describe('isEquivalent', () => {
 
   // @isTestExample Arrays
   it('should return true for equivalent simple arrays', () => {
-    expect(isEquivalent([ 1, 2, 3 ], [ 1, 2, 3 ])).toBe(true);
-    expect(isEquivalent([ 'a', 'b' ], [ 'a', 'b' ])).toBe(true);
+    expect(isEquivalent([1, 2, 3], [1, 2, 3])).toBe(true);
+    expect(isEquivalent(['a', 'b'], ['a', 'b'])).toBe(true);
   });
 
   it('should return false for arrays with different values', () => {
-    expect(isEquivalent([ 1, 2, 3 ], [ 1, 2, 4 ])).toBe(false);
+    expect(isEquivalent([1, 2, 3], [1, 2, 4])).toBe(false);
   });
 
   it('should return false for arrays with different lengths', () => {
-    expect(isEquivalent([ 1, 2, 3 ], [ 1, 2 ])).toBe(false);
+    expect(isEquivalent([1, 2, 3], [1, 2])).toBe(false);
   });
 
   it('should handle empty arrays correctly', () => {
@@ -334,34 +334,46 @@ describe('isEquivalent', () => {
   });
 
   it('should return true for equivalent nested arrays', () => {
-    expect(isEquivalent([ 1, [ 2, 3 ], 4 ], [ 1, [ 2, 3 ], 4 ])).toBe(true);
+    expect(isEquivalent([1, [2, 3], 4], [1, [2, 3], 4])).toBe(true);
   });
 
   it('should return false for different nested arrays', () => {
-    expect(isEquivalent([ 1, [ 2, 3 ], 4 ], [ 1, [ 2, 4 ], 4 ])).toBe(false);
+    expect(isEquivalent([1, [2, 3], 4], [1, [2, 4], 4])).toBe(false);
   });
 
   it('should return true for equivalent objects containing arrays', () => {
-    const obj1 = { data: [ 1, { id: 'abc' }, 3 ], name: 'test' };
-    const obj2 = { data: [ 1, { id: 'abc' }, 3 ], name: 'test' };
+    const obj1 = { data: [1, { id: 'abc' }, 3], name: 'test' };
+    const obj2 = { data: [1, { id: 'abc' }, 3], name: 'test' };
     expect(isEquivalent(obj1, obj2)).toBe(true);
   });
 
   it('should return false for objects containing different arrays', () => {
-    const obj1 = { data: [ 1, { id: 'abc' }, 3 ], name: 'test' };
-    const obj2 = { data: [ 1, { id: 'xyz' }, 3 ], name: 'test' };
+    const obj1 = { data: [1, { id: 'abc' }, 3], name: 'test' };
+    const obj2 = { data: [1, { id: 'xyz' }, 3], name: 'test' };
     expect(isEquivalent(obj1, obj2)).toBe(false);
   });
 
   it('should return true for equivalent arrays containing objects', () => {
-    const arr1 = [ { id: 1, value: 'a' }, { id: 2, value: 'b' } ];
-    const arr2 = [ { id: 1, value: 'a' }, { id: 2, value: 'b' } ];
+    const arr1 = [
+      { id: 1, value: 'a' },
+      { id: 2, value: 'b' }
+    ];
+    const arr2 = [
+      { id: 1, value: 'a' },
+      { id: 2, value: 'b' }
+    ];
     expect(isEquivalent(arr1, arr2)).toBe(true);
   });
 
   it('should return false for arrays containing different objects', () => {
-    const arr1 = [ { id: 1, value: 'a' }, { id: 2, value: 'b' } ];
-    const arr2 = [ { id: 1, value: 'a' }, { id: 2, value: 'c' } ];
+    const arr1 = [
+      { id: 1, value: 'a' },
+      { id: 2, value: 'b' }
+    ];
+    const arr2 = [
+      { id: 1, value: 'a' },
+      { id: 2, value: 'c' }
+    ];
     expect(isEquivalent(arr1, arr2)).toBe(false);
   });
 
@@ -392,9 +404,9 @@ describe('isEquivalent', () => {
         name: 'Alice',
         settings: { notifications: true, theme: 'dark' }
       },
-      permissions: [ 'read', 'write' ],
+      permissions: ['read', 'write'],
       status: 'active',
-      tags: [ 'premium', 'verified' ]
+      tags: ['premium', 'verified']
     };
 
     const data2 = {
@@ -403,9 +415,9 @@ describe('isEquivalent', () => {
         name: 'Alice',
         settings: { theme: 'dark', notifications: true } // Different key order in settings
       },
-      permissions: [ 'read', 'write' ],
+      permissions: ['read', 'write'],
       status: 'active',
-      tags: [ 'premium', 'verified' ]
+      tags: ['premium', 'verified']
     };
 
     const data3 = {
@@ -414,9 +426,9 @@ describe('isEquivalent', () => {
         name: 'Bob', // Different name
         settings: { notifications: true, theme: 'dark' }
       },
-      permissions: [ 'read', 'write' ],
+      permissions: ['read', 'write'],
       status: 'active',
-      tags: [ 'premium', 'verified' ]
+      tags: ['premium', 'verified']
     };
 
     const data4 = {
@@ -425,9 +437,9 @@ describe('isEquivalent', () => {
         name: 'Alice',
         settings: { notifications: true, theme: 'light' }
       },
-      permissions: [ 'read', 'write' ],
+      permissions: ['read', 'write'],
       status: 'active',
-      tags: [ 'premium', 'verified' ]
+      tags: ['premium', 'verified']
     };
 
     const data5 = {
@@ -438,7 +450,7 @@ describe('isEquivalent', () => {
       },
       permissions: ['read'],
       status: 'active',
-      tags: [ 'premium', 'verified' ]
+      tags: ['premium', 'verified']
     };
 
     expect(isEquivalent(data1, data2)).toBe(true);
@@ -497,5 +509,37 @@ describe('isNil', () => {
     expect(isNil(false)).toBe(false);
     expect(isNil([])).toBe(false);
     expect(isNil({})).toBe(false);
+  });
+});
+
+describe('isNumber', () => {
+  it('should return true when the value is a number', () => {
+    expect(isNumber(1)).toBe(true);
+    expect(isNumber(0)).toBe(true);
+    expect(isNumber(-1)).toBe(true);
+    expect(isNumber(NaN)).toBe(true);
+    expect(isNumber(Infinity)).toBe(true);
+  });
+
+  it('should return false when the value is a string', () => {
+    expect(isNumber('1')).toBe(false);
+    expect(isNumber('')).toBe(false);
+  });
+
+  it('should return false when the value is a boolean', () => {
+    expect(isNumber(true)).toBe(false);
+    expect(isNumber(false)).toBe(false);
+  });
+
+  it('should return false when the value is undefined', () => {
+    expect(isNumber()).toBe(false);
+  });
+
+  it('should return false when the value is an object', () => {
+    expect(isNumber([])).toBe(false);
+    expect(isNumber(null)).toBe(false);
+    expect(isNumber({})).toBe(false);
+    expect(isNumber(new Map())).toBe(false);
+    expect(isNumber(new Set())).toBe(false);
   });
 });

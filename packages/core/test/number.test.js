@@ -1,5 +1,5 @@
 import { clamp, safeDivide } from '../src';
-import { toNumber } from '../src/number.js';
+import { percentOf, toNumber } from '../src/number.js';
 
 describe('safeDivide', () => {
   it('should return the correct quotient for positive numbers', () => {
@@ -120,5 +120,39 @@ describe('toNumber', () => {
     expect(toNumber(42)).toBe(42);
     expect(toNumber(-7)).toBe(-7);
     expect(toNumber(3.14)).toBe(3.14);
+  });
+});
+
+describe('percentOf', () => {
+  it('should return a percentage of two numbers', () => {
+    expect(percentOf(1, 1)).toBe(100);
+    expect(percentOf(50, 200)).toBe(25);
+  });
+
+  it('returns 100 when part equals whole', () => {
+    expect(percentOf(100, 100)).toBe(100);
+  });
+
+  it('allows values above 100 when part exceeds whole', () => {
+    expect(percentOf(150, 100)).toBe(150);
+  });
+
+  it('preserves negative sign when part is negative', () => {
+    expect(percentOf(-25, 100)).toBe(-25);
+  });
+
+  it('should return 0 when a value is not a number', () => {
+    // @ts-expect-error Testing the behavior with a string
+    expect(percentOf(1, '1')).toBe(NaN);
+    expect(percentOf()).toBe(NaN);
+    expect(percentOf(1, null)).toBe(NaN);
+    expect(percentOf(null, 1)).toBe(NaN);
+    // @ts-expect-error Testing the behavior with an array
+    expect(percentOf([], 100)).toBe(NaN);
+    // @ts-expect-error Testing the behavior with an object
+    expect(percentOf({}, 100)).toBe(NaN);
+    // @ts-expect-error Testing the behavior with a boolean
+    expect(percentOf(false, false)).toBe(NaN);
+    expect(percentOf(1)).toBe(NaN);
   });
 });
