@@ -9,6 +9,7 @@ on:
       - 'packages/**'
       - 'package.json'
       - '.github/workflows/publish.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -33,7 +34,7 @@ jobs:
         with:
           node-version: 24
           cache: 'pnpm'
-          registry-url: 'https://github.com'
+          registry-url: 'https://npm.pkg.github.com'
           scope: '@GabrielleMi'
 
       - name: Install dependencies
